@@ -1,10 +1,7 @@
 <div align="center">
 
 <a href="https://github.com/51bodila/awesome-chatgpt-trading">
-  <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="assets/banner-dark.png">
-    <img alt="Awesome ChatGPT Trading: learn quant trading and build your AI trading desk with ChatGPT, Codex and GPT-6.3 Astra" src="assets/banner-light.png" width="100%">
-  </picture>
+  <img alt="Awesome ChatGPT Trading: learn quant trading and build your AI trading desk with ChatGPT, Codex and GPT-6.3 Astra" src="assets/banner.png" width="100%">
 </a>
 
 # Awesome ChatGPT Trading
