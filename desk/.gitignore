@@ -1,0 +1,12 @@
+.env
+.venv/
+.tools/
+.vibe-home/
+reports/
+.gd_cache/
+.ota_cache/
+__pycache__/
+*.egg-info/
+*.order.json
+KILL
+TEST-*

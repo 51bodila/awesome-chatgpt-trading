@@ -69,7 +69,7 @@ A skill is a folder with a `SKILL.md` file (plus optional scripts and references
 
 **How to use one:** in the Codex CLI or IDE extension, type `$` to mention a skill or run `/skills` to pick one. Codex can also choose a skill by itself when your task matches the skill's description. In ChatGPT, type `@` to select a skill.
 
-This repo ships five skills in [`.agents/skills/`](../.agents/skills/):
+This repo ships six skills in [`.agents/skills/`](../.agents/skills/):
 
 | Skill | Use it to | Tag |
 |---|---|---|
@@ -78,6 +78,7 @@ This repo ships five skills in [`.agents/skills/`](../.agents/skills/):
 | [`$backtest <idea>`](../.agents/skills/backtest/SKILL.md) | Turn an idea into a spec and an honest backtest with `code/qtlib.py` | 🟢 |
 | [`$quiz <topic>`](../.agents/skills/quiz/SKILL.md) | Practise for interviews, 8 questions from easy to hard | 🟢 |
 | [`$critique <file>`](../.agents/skills/critique/SKILL.md) | Get a hostile pass / fix / reject review of a backtest or spec | 🟢 |
+| [`$desk <ticker>`](../.agents/skills/desk/SKILL.md) | Run the trading desk on one ticker: GPT-6.3 Astra plan, backtest, committee, verdict, paper order | 🟢 |
 
 Write your own in the same format:
 

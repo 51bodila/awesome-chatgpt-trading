@@ -1,0 +1,29 @@
+# Project config for Codex in awesome-chatgpt-trading.
+# Codex reads this file only after you mark the project as trusted.
+#
+# Optional: Alpaca's official MCP server (https://github.com/alpacahq/alpaca-mcp-server, MIT),
+# so Codex can read your Alpaca PAPER account, positions and market data.
+# It is OFF until you set enabled = true below. Cloning this repo never starts trading tools.
+#
+# Before you turn it on:
+#   1. Install uv (it provides uvx): https://docs.astral.sh/uv/getting-started/installation/
+#   2. Create a free PAPER account at https://app.alpaca.markets/paper/dashboard/overview
+#   3. Export your PAPER keys in the shell that starts Codex (never write them in this file):
+#        export ALPACA_API_KEY=...      # paper key
+#        export ALPACA_SECRET_KEY=...   # paper secret
+#   4. Set enabled = true, restart Codex and run /mcp to check it is listed.
+
+[mcp_servers.alpaca]
+enabled = false
+command = "uvx"
+args = ["alpaca-mcp-server"]
+# Keys are forwarded from your environment by name only. Their values are never stored here.
+env_vars = ["ALPACA_API_KEY", "ALPACA_SECRET_KEY"]
+# Ask before every tool call, so no order is placed without you seeing it first.
+default_tools_approval_mode = "prompt"
+
+[mcp_servers.alpaca.env]
+# "true" = paper trading (no real money). "false" = REAL MONEY on your live account. Keep it "true".
+ALPACA_PAPER_TRADE = "true"
+# Optional: limit the tools. Remove "trading" to make the server read-only.
+ALPACA_TOOLSETS = "account,trading,assets,stock-data,news"

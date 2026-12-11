@@ -1,0 +1,27 @@
+[project]
+name = "openai-tradingagents"
+version = "0.1.0"
+description = "Popular open-source trading repos, OpenAI models, one verdict. GPT-6.3 Astra plans and judges; paper trading by default."
+readme = "README.md"
+license = "MIT"
+requires-python = ">=3.11,<3.14"
+dependencies = [
+    "openai-agents==0.27.0",     # openai/openai-agents-python, MIT: the judge
+    "python-dotenv>=1.0",
+]
+# Vibe-Trading, ai-hedge-fund and TradingAgents are NOT dependencies: the installer puts each in its own
+# environment under .tools/ (aihf pins langchain-core<0.4, vibe-trading-ai needs >=1.0, TradingAgents is an npm package)
+# and openai-tradingagents runs their CLIs by full path.
+
+[project.scripts]
+openai-tradingagents = "openai_tradingagents.cli:main"
+
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools]
+packages = ["openai_tradingagents"]
+
+[tool.setuptools.package-data]
+openai_tradingagents = ["pine_template.pine"]

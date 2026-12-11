@@ -32,6 +32,24 @@
 
 ---
 
+## Run the trading agents
+
+The [desk](desk/README.md) is a runnable team of trading agents. GPT-6.3 Astra writes the trade idea, Vibe-Trading backtests it, a committee argues bull against bear, and an Astra judge sets GO, GO SMALLER or NO-GO with entry, stop, two targets and size. Hard risk rules and 19 Jane Street-inspired rules in plain Python can only cut a trade, never loosen it.
+
+```bash
+git clone https://github.com/51bodila/awesome-chatgpt-trading.git
+cd awesome-chatgpt-trading/desk
+./install.sh                              # Windows: .\install.ps1
+source .venv/bin/activate                 # Windows: .venv\Scripts\activate
+openai-tradingagents AAPL --dry-run       # shows every step, calls nothing
+```
+
+It runs with an `OPENAI_API_KEY` (GPT-6.3 Astra through the API) or with no key on your ChatGPT plan through `codex login` (Codex falls back to gpt-6.2-sol there, and the report names the model that ran). Or open the repo in Codex and say "Run the desk on AAPL". Research and paper trading by default; live trading is off until you enable it, behind every gate in [desk/LIVE.md](desk/LIVE.md). Full guide: [desk/README.md](desk/README.md). Not financial advice.
+
+The course below teaches the ideas behind it.
+
+---
+
 ## 🚦 Start here: pick one
 
 | | Path | What you do | Go |

@@ -32,7 +32,7 @@ How to use **ChatGPT** (chat) and **Codex** (agentic coding) with **GPT-6.3 Astr
 ## This repo is Codex-ready
 
 - **Every page** has **Ask ChatGPT** buttons that open chatgpt.com with a ready prompt, and many have a `codex "..."` command you can run in the repo folder.
-- **Open this repo in Codex** and you get five skills (in `.agents/skills/`). In the Codex CLI or IDE extension, type `$` to mention a skill or run `/skills` to pick one. Codex can also choose a skill by itself when your request matches it.
+- **Open this repo in Codex** and you get six skills (in `.agents/skills/`), including `$desk`, which runs the trading desk. In the Codex CLI or IDE extension, type `$` to mention a skill or run `/skills` to pick one. Codex can also choose a skill by itself when your request matches it.
 
 | Skill | What it does |
 |---|---|

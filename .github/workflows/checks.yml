@@ -54,3 +54,23 @@ jobs:
             --exclude "img\.shields\.io"
             "./**/*.md"
           fail: false
+
+  desk:
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+        python-version: ["3.11", "3.13"]
+    defaults:
+      run:
+        working-directory: desk
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+      - run: pip install -e . pytest
+      - run: pytest -q tests
+      - name: Dry run (no keys, no network calls to models)
+        run: openai-tradingagents AAPL --dry-run --out reports
