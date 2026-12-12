@@ -19,7 +19,7 @@ What it does, in four lines:
 
 After the judge, hard risk rules and 19 rules inspired by Jane Street's public materials run in plain Python. They can only cut a trade or shrink it, never loosen it.
 
-**Requirements: Python 3.11, 3.12 or 3.13, and either an OpenAI API key or a ChatGPT plan with the Codex CLI.** Windows, macOS, Linux. Market data needs no extra keys.
+**Requirements: Python 3.11, 3.12 or 3.13, and either an OpenAI API key or a ChatGPT plan with the Codex CLI.** Windows, macOS, Linux. Market data needs no extra keys. Yahoo Finance sometimes rate-limits or blocks requests; if price data fails, wait a few minutes and run again.
 
 ## What you need
 
@@ -94,7 +94,7 @@ Python 3.11, 3.12 or 3.13.
 .\install.ps1
 ```
 
-The installer works like pipx: each tool gets its own environment, because their dependencies clash. `.venv` holds openai-tradingagents and the OpenAI Agents SDK; `.tools/vibe` holds Vibe-Trading; `.tools/aihf` holds ai-hedge-fund only with `--with-hedge-fund` (Windows: `-WithHedgeFund`); TradingAgents comes from its official installer. openai-tradingagents runs each tool by full path. The installer copies `.env.example` to `.env`.
+The installer works like pipx: each tool gets its own environment, because their dependencies clash. `.venv` holds openai-tradingagents and the OpenAI Agents SDK; `.tools/vibe` holds Vibe-Trading; `.tools/aihf` holds ai-hedge-fund only with `--with-hedge-fund` (Windows: `-WithHedgeFund`); TradingAgents comes from npm into `.tools/ta` (it needs Node.js 20 or newer and has no Windows build; on Windows, and wherever it is missing, the strategist answers the same question directly and the report says so). openai-tradingagents runs each tool by full path. The installer copies `.env.example` to `.env`.
 
 Check the setup:
 
