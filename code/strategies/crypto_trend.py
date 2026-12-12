@@ -8,7 +8,7 @@ By @51bodila (awesome-chatgpt-trading, MIT) · maths at https://hft.md
 """
 import sys, pathlib; sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1]))
 import numpy as np
-from qtlib import base_args, load_prices, backtest, report, maybe_plot
+from qtlib import base_args, load_prices, backtest, report, maybe_plot, periods_per_year
 
 def main():
     p = base_args(__doc__.splitlines()[1], ["BTC-USD", "ETH-USD"], start="2017-01-01")
@@ -19,7 +19,7 @@ def main():
     px = load_prices(a.tickers, a.start, a.end, a.synthetic)
     r = px.pct_change()
     on = (px > px.rolling(a.ma).mean()).astype(float)
-    vol = r.ewm(span=30).std() * np.sqrt(365)
+    vol = r.ewm(span=30).std() * np.sqrt(periods_per_year(px.index))  # same calendar as the stats: 365 for crypto
     w = (on * a.target_vol / vol).clip(upper=1.0) / px.shape[1]
     res = backtest(px, w.fillna(0), a.cost_bps)
     report(res, "crypto trend", r.mean(axis=1))

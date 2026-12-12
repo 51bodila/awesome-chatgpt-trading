@@ -2,7 +2,8 @@
 
 13 small, readable Python backtests sharing one honest engine, [`qtlib.py`](qtlib.py). Every script:
 
-- ✅ trades on the **next bar** after a signal (no look-ahead)
+- ✅ trades at the close of the **next bar** after a signal (`lag=1`: a Monday signal fills at Tuesday's close and first earns Wednesday's return), so there is no look-ahead
+- ✅ annualises with 252 days for stocks and 365 for crypto (detected from the dates)
 - ✅ charges **costs** on every trade (default 10 bps; crypto 20 bps)
 - ✅ prints **net and gross** stats for the **full sample and an untouched last-30% hold-out**
 - ✅ runs **offline** with `--synthetic` (random data, so a good strategy should *not* look brilliant)

@@ -23,7 +23,16 @@ import math
 import numpy as np
 import pandas as pd
 
-TRADING_DAYS = 252
+TRADING_DAYS = 252   # stocks, futures, FX: about 252 trading days a year
+CALENDAR_DAYS = 365  # crypto trades every day
+
+
+def periods_per_year(index) -> int:
+    """252 for exchange-traded data, 365 when the dates include weekends (crypto)."""
+    idx = pd.DatetimeIndex(index)
+    if len(idx) < 10:
+        return TRADING_DAYS
+    return CALENDAR_DAYS if (idx.dayofweek >= 5).mean() > 0.10 else TRADING_DAYS
 
 
 # --------------------------------------------------------------------------- data
@@ -79,12 +88,17 @@ def backtest(prices: pd.DataFrame, weights: pd.DataFrame, cost_bps: float = 10.0
     """Daily portfolio returns from target weights.
 
     weights[t] is decided with information up to the close of day t.
-    It is applied from day t+lag onward, so the first return it earns is t+lag -> t+lag+1.
+    lag is the number of bars between that close and the trade: the trade fills at the close of day t+lag,
+    so the first return it earns is close t+lag -> close t+lag+1.
+      lag=1 (default): a Monday signal trades at Tuesday's close and first earns Wednesday's return.
+      lag=0: trades at the same close the signal used (optimistic: assumes you can trade on a close you just saw).
     cost_bps is charged on turnover (sum of absolute weight changes).
     """
+    if lag < 0:
+        raise ValueError("lag must be 0 or more")
     prices = prices.sort_index()
     weights = weights.reindex(prices.index).ffill().fillna(0.0)
-    held = weights.shift(lag).fillna(0.0)
+    held = weights.shift(lag + 1).fillna(0.0)  # held[s] earns the return close s-1 -> close s
     asset_rets = prices.pct_change().fillna(0.0)
     gross = (held * asset_rets).sum(axis=1)
     turnover = held.diff().abs().sum(axis=1).fillna(held.abs().sum(axis=1))
@@ -95,15 +109,17 @@ def backtest(prices: pd.DataFrame, weights: pd.DataFrame, cost_bps: float = 10.0
 
 
 # --------------------------------------------------------------------------- stats
-def stats(rets: pd.Series) -> dict:
+def stats(rets: pd.Series, periods: int | None = None) -> dict:
+    """periods = return periods per year; by default 252, or 365 when the dates include weekends (crypto)."""
     rets = rets.dropna()
     if len(rets) < 20:
         return {}
+    periods = periods or periods_per_year(rets.index)
     equity = (1 + rets).cumprod()
-    years = len(rets) / TRADING_DAYS
+    years = len(rets) / periods
     cagr = equity.iloc[-1] ** (1 / years) - 1 if equity.iloc[-1] > 0 else -1.0
-    vol = rets.std() * math.sqrt(TRADING_DAYS)
-    sharpe = rets.mean() / rets.std() * math.sqrt(TRADING_DAYS) if rets.std() > 0 else 0.0
+    vol = rets.std() * math.sqrt(periods)
+    sharpe = rets.mean() / rets.std() * math.sqrt(periods) if rets.std() > 0 else 0.0
     dd = equity / equity.cummax() - 1
     t_stat = sharpe * math.sqrt(years)
     return {
@@ -121,17 +137,18 @@ def report(result: pd.DataFrame, name: str = "strategy", benchmark: pd.Series | 
            holdout: float = 0.30) -> pd.DataFrame:
     """Print full-sample and hold-out stats side by side."""
     split = result.index[int(len(result) * (1 - holdout))]
+    ppy = periods_per_year(result.index)  # one calendar for every row, so the rows compare
     rows = {
-        f"{name} (net, full)": stats(result["net"]),
-        f"{name} (net, last {int(holdout*100)}%)": stats(result["net"].loc[split:]),
-        f"{name} (gross, full)": stats(result["gross"]),
+        f"{name} (net, full)": stats(result["net"], ppy),
+        f"{name} (net, last {int(holdout*100)}%)": stats(result["net"].loc[split:], ppy),
+        f"{name} (gross, full)": stats(result["gross"], ppy),
     }
     if benchmark is not None:
         b = benchmark.reindex(result.index).fillna(0.0)
-        rows["benchmark (full)"] = stats(b)
-        rows[f"benchmark (last {int(holdout*100)}%)"] = stats(b.loc[split:])
+        rows["benchmark (full)"] = stats(b, ppy)
+        rows[f"benchmark (last {int(holdout*100)}%)"] = stats(b.loc[split:], ppy)
     table = pd.DataFrame(rows).T
-    avg_turn = result["turnover"].mean() * TRADING_DAYS
+    avg_turn = result["turnover"].mean() * ppy
     pd.set_option("display.width", 160)
     print("\n" + "=" * 78)
     print(f" {name}   |   avg annual turnover: {avg_turn:.1f}x   |   hold-out starts {split.date()}")
