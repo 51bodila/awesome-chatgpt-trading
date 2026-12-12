@@ -18,7 +18,7 @@ The [desk](../desk/) is **openai-tradingagents**: one command that has GPT-6.3 A
 
 What it needs:
 
-- An `OPENAI_API_KEY` in `desk/.env` (you add it yourself) to use GPT-6.3 Astra, or a ChatGPT login through `codex login`, which runs the desk on the models your plan allows. With neither, Codex runs `--dry-run`, which shows every command and calls nothing.
+- An `OPENAI_API_KEY` in `desk/.env` (you add it yourself) to use GPT-6.3 Astra, or a ChatGPT login through `codex login` (plus `openai-tradingagents vibe-login` once for Vibe-Trading), which runs the desk on the models your plan allows. With neither, Codex runs `--dry-run`, which shows every command and calls nothing.
 - Python 3.11 to 3.13.
 
 Rules Codex follows here:

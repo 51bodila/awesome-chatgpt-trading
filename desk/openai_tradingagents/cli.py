@@ -84,6 +84,9 @@ def doctor():
     from .stages import aihf_exe, vibe_exe
     for label, exe in (("vibe-trading", vibe_exe()), ("aihf (optional)", aihf_exe())):
         print(f"  {label:15s} {_ver([exe, '--version'])}  [{exe}]")
+    from .stages import sync_vibe_login
+    login = sync_vibe_login()
+    print(f"  vibe login      {'ChatGPT login found' if login != 'missing' else '- (codex backend: openai-tradingagents vibe-login)'}")
     from .stages import ta_exe
     ta = ta_exe()
     if ta:
@@ -112,6 +115,22 @@ def doctor():
     return 0
 
 
+def vibe_login():
+    """Vibe-Trading's ChatGPT login, saved where the desk looks for it (<desk>/.vibe-home)."""
+    from .certs import env as ca_env
+    from .stages import vibe_exe, vibe_home, vibe_login_file
+    print(f"Vibe-Trading ChatGPT login for the desk (saved in {vibe_home()}).")
+    print("A browser page opens: sign in and approve. If none opens, paste the link it prints into your browser.")
+    try:
+        code = subprocess.call([vibe_exe(), "provider", "login", "openai-codex"],
+                               env={**os.environ, **ca_env(), "VIBE_TRADING_HOME": str(vibe_home())})
+    except FileNotFoundError:
+        print("vibe-trading is not installed: run install.ps1 / install.sh first")
+        return 1
+    print("Logged in." if code == 0 and vibe_login_file().is_file() else f"Login did not finish (exit {code}).")
+    return code
+
+
 def models():
     print(f"{'role':11s} {'model':20s} {'effort':7s} list price per 1M (in/out)  job")
     for role in ROLES:
@@ -134,7 +153,7 @@ def main(argv=None):
     ap.add_argument("--out", default="reports")
     ap.add_argument("--backend", choices=BACKENDS, default=os.environ.get("OTA_BACKEND", "auto"),
                     help="auto (API key if set, else Codex CLI), api (OPENAI_API_KEY) or codex (ChatGPT login)")
-    cmds = {"audit", "doctor", "models", "score"}
+    cmds = {"audit", "doctor", "models", "score", "vibe-login"}
     takes_value = {"--out", "--only", "--capital", "--report", "--backend"}
     first = next((a for i, a in enumerate(argv) if not a.startswith("-") and (i == 0 or argv[i - 1] not in takes_value)), None)
     if first and first not in cmds:
@@ -192,7 +211,10 @@ def main(argv=None):
     sub.add_parser("doctor")
     sub.add_parser("models")
     sub.add_parser("score", help="hit rate, Brier score and calibration of past GO calls in reports/journal.csv")
+    sub.add_parser("vibe-login", help="Vibe-Trading's ChatGPT login for the codex backend (once, opens a browser)")
     args = ap.parse_args(argv)
+    if args.cmd == "vibe-login":
+        return vibe_login()
     if args.cmd == "score":
         from . import data, score
         print(score.report(Path(args.out) / "journal.csv", data.daily_bars))

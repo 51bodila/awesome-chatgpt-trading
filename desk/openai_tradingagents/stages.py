@@ -40,7 +40,7 @@ def _effort(role):
 
 
 # Vibe-Trading reads its provider from env (vibe-trading provider list). Codex mode is ChatGPT OAuth: run
-# `vibe-trading provider login openai-codex` once (its own login, not the Codex CLI one). Astra is refused on a
+# `openai-tradingagents vibe-login` once (Vibe-Trading's own login, not the Codex CLI one). Astra is refused on a
 # ChatGPT account, so codex mode uses OTA_CODEX_FALLBACK (default gpt-6.2-sol).
 CODEX_FALLBACK = os.environ.get("OTA_CODEX_FALLBACK", "gpt-6.2-sol")
 
@@ -49,6 +49,7 @@ def vibe_env(role):
     """Env for one Vibe-Trading call: provider, model and reasoning effort for this role. Returns (env, model)."""
     env = {"VIBE_TRADING_HOME": str(vibe_home()), "LANGCHAIN_REASONING_EFFORT": _effort(role)}
     if _backend() == "codex":
+        sync_vibe_login()
         model = CODEX_FALLBACK if model_for(role).startswith("gpt-6.3-astra") else model_for(role)
         env.update({"LANGCHAIN_PROVIDER": "openai-codex", "LANGCHAIN_MODEL_NAME": f"openai-codex/{model}",
                     "OPENAI_CODEX_BASE_URL": os.environ.get("OPENAI_CODEX_BASE_URL", "https://chatgpt.com/backend-api/codex/responses")})
@@ -73,7 +74,10 @@ def _run(name, cmd, env_extra, dry_run, cwd=None):
         return {"stage": name, "status": f"timed out after {TIMEOUT}s", "command": shown, "output": "", "stderr": ""}
     status = "ok" if p.returncode == 0 else f"exit {p.returncode}"
     err = p.stderr[-3000:]
-    if "429" in (p.stdout + p.stderr):
+    if "OpenAI Codex is not logged in" in (p.stdout + p.stderr):
+        status = "needs login"
+        err = "Vibe-Trading has no ChatGPT login yet: run  openai-tradingagents vibe-login  once.\n" + err
+    elif "429" in (p.stdout + p.stderr):
         status = "quota (429)"
         err = (f"{env_extra.get('LANGCHAIN_MODEL_NAME', 'this model')}: OpenAI returned 429 (rate limit or no credit). "
                "Check usage limits and billing at platform.openai.com.\n") + err
@@ -100,6 +104,29 @@ VIBE_PROMPT = ("Build a data pack for {sym}. 1) Load 2 years of daily prices; re
 def vibe_home():
     """Every vibe call uses <repo>/.vibe-home, so run and swarm folders are at known paths."""
     return Path(os.environ.get("VIBE_TRADING_HOME", ROOT / ".vibe-home"))
+
+
+# Vibe-Trading 0.1.20 keeps its ChatGPT login in <its home>/auth/openai-codex.json (src/providers/openai_codex.py).
+VIBE_LOGIN = Path("auth") / "openai-codex.json"
+
+
+def vibe_login_file():
+    return vibe_home() / VIBE_LOGIN
+
+
+def sync_vibe_login():
+    """A plain `vibe-trading provider login openai-codex` saves the login in ~/.vibe-trading, but the desk runs Vibe with
+    its own home. Copy that login in when the desk has none or an older one. Returns "copied", "ok" or "missing"."""
+    mine, default = vibe_login_file(), Path.home() / ".vibe-trading" / VIBE_LOGIN
+    try:
+        if default.is_file() and default.resolve() != mine.resolve() and (
+                not mine.is_file() or default.stat().st_mtime > mine.stat().st_mtime):
+            mine.parent.mkdir(parents=True, exist_ok=True)
+            shutil.copy2(default, mine)
+            return "copied"
+    except OSError:
+        pass
+    return "ok" if mine.is_file() else "missing"
 
 
 TRACE_READER = (

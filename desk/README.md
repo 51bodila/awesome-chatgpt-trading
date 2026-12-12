@@ -117,6 +117,7 @@ The desk calls the OpenAI Responses API directly. You pay per token at OpenAI's 
 
 ```
 codex login
+openai-tradingagents vibe-login        # Vibe-Trading's own ChatGPT login, once (opens a browser)
 openai-tradingagents AAPL --backend codex
 ```
 
