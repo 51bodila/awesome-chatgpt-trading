@@ -19,7 +19,7 @@ What it does, in four lines:
 
 After the judge, hard risk rules and 19 rules inspired by Jane Street's public materials run in plain Python. They can only cut a trade or shrink it, never loosen it.
 
-**Requirements: Python 3.11, 3.12 or 3.13, and either an OpenAI API key or a ChatGPT plan with the Codex CLI.** Windows, macOS, Linux. Market data needs no extra keys. Yahoo Finance sometimes rate-limits or blocks requests; if price data fails, wait a few minutes and run again.
+**Requirements: Python 3.11, 3.12 or 3.13, and either an OpenAI API key or a ChatGPT plan with the Codex CLI.** Windows, macOS, Linux. Market data needs no extra keys. Yahoo Finance sometimes rate-limits or blocks requests; if price data fails, wait a few minutes and run again. On Windows with an antivirus that inspects HTTPS, a `CERTIFICATE_VERIFY_FAILED` error means Python does not trust the antivirus certificate: the installer adds `pip-system-certs` to `.tools\vibe` so it uses the Windows certificate store.
 
 ## What you need
 

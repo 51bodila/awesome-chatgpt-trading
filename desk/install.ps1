@@ -61,6 +61,9 @@ Step "[3/6] .tools\vibe: Vibe-Trading, current release (a few minutes)"
 $vibePy = New-Venv ".tools\vibe"
 Invoke-Cmd $vibePy @("-m", "pip", "install", "--upgrade", "pip")
 Invoke-Cmd $vibePy @("-m", "pip", "install", "-U", "vibe-trading-ai")
+# Windows: antivirus or company proxies often re-sign HTTPS. pip-system-certs makes this venv trust the Windows
+# certificate store (verification stays on), so Vibe-Trading's ChatGPT login and data calls do not fail.
+Invoke-Cmd $vibePy @("-m", "pip", "install", "pip-system-certs")
 
 Step "[4/6] .tools\aihf: ai-hedge-fund 2.7.2 (optional)"
 if ($WithHedgeFund) {
