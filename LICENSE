@@ -4,8 +4,8 @@ The Codex skills in `.agents/` and the agent files in `.codex/` count as code.
 
 This repository uses two licences:
 
-1. CODE: all files under `code/` and `.claude/`, and any other source code
-   files, are licensed under the MIT License (below).
+1. CODE: all files under `code/`, `desk/`, `scripts/`, `.agents/` and `.codex/`,
+   and any other source code files, are licensed under the MIT License (below).
 
 2. WRITTEN CONTENT: all other files (Markdown documents, text, tables and
    prompts) are licensed under the Creative Commons Attribution 4.0

@@ -3,10 +3,10 @@
 Repo hygiene check for awesome-chatgpt-trading (python3 standard library only).
 
 Fails (exit 1) and lists every problem when it finds:
-  * a mention of the original course's AI vendor or model outside the allowed lines
-    (credit lines that name the original repo, NOTICE.md, LICENSE and the single
-    Terminal-Bench comparison line in README.md), in file contents or file names
-  * the original author's handle outside credit lines, NOTICE.md and LICENSE
+  * a mention of another AI vendor or its models outside the allowed places
+    (NOTICE.md, LICENSE and the single Terminal-Bench comparison line in
+    README.md), in file contents or file names
+  * a third-party author credit or the name of an older course repo, anywhere
   * a relative link in a .md file whose target does not exist
   * a link to a dropped translation (ja/, zh-CN/, README.ja*, README.zh*)
   * a link to the original vendor's chat site
@@ -25,7 +25,7 @@ from urllib.parse import unquote
 VENDOR = "clau" + "de"
 COMPANY = "anthro" + "pic"
 AUTHOR = "old" + "-credit-name"
-CREDIT_MARKER = "awesome-" + VENDOR + "-trading"          # the original repo name
+CREDIT_MARKER = "awesome-" + VENDOR + "-trading"          # an older course repo name
 BENCH_LINE = VENDOR.capitalize() + " Fable 5.2"           # allowed once, README.md only
 CHAT_SITE = VENDOR + ".ai"
 
@@ -37,6 +37,7 @@ BINARY_EXT = {".png", ".jpg", ".jpeg", ".gif", ".webp", ".ico", ".pdf", ".zip", 
 
 VENDOR_RE = re.compile(f"{VENDOR}|{COMPANY}", re.I)
 AUTHOR_RE = re.compile(AUTHOR, re.I)
+CREDIT_RE = re.compile(re.escape(CREDIT_MARKER), re.I)
 CHAT_RE = re.compile(re.escape(CHAT_SITE), re.I)
 TRANSLATION_RE = re.compile(r"(?:^|/)(?:ja|zh-CN|zh-cn|zh)(?:/|$)|README\.(?:ja|zh)", re.I)
 
@@ -49,7 +50,7 @@ INLINE_CODE_RE = re.compile(r"`[^`]*`")
 
 def iter_files(root: Path):
     for dirpath, dirnames, filenames in os.walk(root):
-        dirnames[:] = sorted(d for d in dirnames if d not in SKIP_DIRS)
+        dirnames[:] = sorted(d for d in dirnames if d not in SKIP_DIRS and not d.endswith(".egg-info"))
         for name in sorted(filenames):
             yield Path(dirpath) / name
 
@@ -107,7 +108,7 @@ def main() -> int:
     root = Path(sys.argv[1] if len(sys.argv) > 1 else Path(__file__).resolve().parents[1]).resolve()
     problems: dict[str, list[str]] = {
         "vendor mention": [],
-        "author handle outside credit": [],
+        "old credit": [],
         "broken relative link": [],
         "translation link": [],
         "vendor chat URL": [],
@@ -128,16 +129,15 @@ def main() -> int:
         for no, line in enumerate(text.splitlines(), 1):
             if m := CHAT_RE.search(line):
                 problems["vendor chat URL"].append(snippet(rel, no, line, m))
+            if (m := AUTHOR_RE.search(line)) or (m := CREDIT_RE.search(line)):
+                problems["old credit"].append(snippet(rel, no, line, m))
             if exempt:
                 continue
-            credit = CREDIT_MARKER in line.lower()
-            if (m := VENDOR_RE.search(line)) and not credit:
+            if m := VENDOR_RE.search(line):
                 if rel == "README.md" and BENCH_LINE in line:
                     bench_lines.append(snippet(rel, no, line, m))
                 else:
                     problems["vendor mention"].append(snippet(rel, no, line, m))
-            if (m := AUTHOR_RE.search(line)) and not credit:
-                problems["author handle outside credit"].append(snippet(rel, no, line, m))
 
         if path.suffix.lower() != ".md":
             continue
