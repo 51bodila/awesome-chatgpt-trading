@@ -8,7 +8,7 @@ Not affiliated with OpenAI, Tauric, HKUDS, virattt or Alpaca. Research and paper
 git clone https://github.com/51bodila/awesome-chatgpt-trading.git && cd awesome-chatgpt-trading/desk && ./install.sh
 ```
 
-Built on HKUDS/Vibe-Trading, TauricResearch/TradingAgents and openai/openai-agents-python. The command-line tool is called `openai-tradingagents`. Ported from our own [Gemini-TradingAgents](https://github.com/51bodila/Gemini-TradingAgents). On Windows, run `.\install.ps1` instead of `./install.sh`. Then activate the environment with `source .venv/bin/activate` (Windows: `.venv\Scripts\activate`) so the `openai-tradingagents` command works.
+Built on HKUDS/Vibe-Trading, TauricResearch/TradingAgents and openai/openai-agents-python. The command-line tool is called `openai-tradingagents`. Ported from our own [Gemini-TradingAgents](https://github.com/51bodila/Gemini-TradingAgents). On Windows, run `powershell -ExecutionPolicy Bypass -File .\install.ps1` instead of `./install.sh`. Then run the tool from its environment: `.venv/bin/openai-tradingagents` on macOS and Linux, `.venv\Scripts\openai-tradingagents.exe` on Windows. The examples below write `openai-tradingagents` for short.
 
 What it does, in four lines:
 
@@ -48,9 +48,9 @@ Output of `openai-tradingagents AAPL --dry-run --backend api` (a dry run calls n
 ```text
 Backend        dry-run
 Strategist (TradingAgents not available) gpt-6.3-astra      dry-run  $ tradingagents -p <question> --model openai/gpt-6.3-astra --reasoning high --limit question.time=20m
-Vibe-Trading   gpt-6.3-astra      dry-run  $ vibe-trading --no-rich -p "Data pack for AAPL ..." --max-iter 10 --json
+Vibe-Trading   gpt-6.3-astra      dry-run  $ vibe-trading --no-rich -p "Data pack for AAPL ..." --max-iter 20
 Investment committee (Vibe-Trading) gpt-6.3-astra      dry-run  $ vibe-trading --swarm-run investment_committee "{"target": "AAPL", "market": "US"}"
-Judge          gpt-6.3-astra      dry-run
+Judge          dry-run
 Verdict: NO-GO
 Report: reports/AAPL-20261211-2354-dryrun.md
 TradingView: open Pine Editor, paste reports/AAPL_20261211-2354-dryrun.pine, click Add to chart
@@ -89,9 +89,11 @@ Python 3.11, 3.12 or 3.13.
 ```
 # macOS / Linux
 ./install.sh
+.venv/bin/openai-tradingagents doctor
 
 # Windows (PowerShell)
-.\install.ps1
+powershell -ExecutionPolicy Bypass -File .\install.ps1
+.venv\Scripts\openai-tradingagents.exe doctor
 ```
 
 The installer works like pipx: each tool gets its own environment, because their dependencies clash. `.venv` holds openai-tradingagents and the OpenAI Agents SDK; `.tools/vibe` holds Vibe-Trading; `.tools/aihf` holds ai-hedge-fund only with `--with-hedge-fund` (Windows: `-WithHedgeFund`); TradingAgents comes from npm into `.tools/ta` (it needs Node.js 20 or newer and has no Windows build; on Windows, and wherever it is missing, the strategist answers the same question directly and the report says so). openai-tradingagents runs each tool by full path. The installer copies `.env.example` to `.env`.
@@ -100,7 +102,7 @@ Check the setup:
 
 ```
 openai-tradingagents doctor        # which tools are installed, which keys are set (values never printed)
-openai-tradingagents models        # which model does which job, and which backend will run it
+openai-tradingagents models        # which model does which job
 ```
 
 ## Two ways to run it
@@ -133,7 +135,7 @@ openai-tradingagents AAPL --dry-run                # print every command that wo
 openai-tradingagents AAPL --fast                   # cheapest mode: short Vibe-Trading run, one committee call
 openai-tradingagents AAPL --deep                   # heavier Vibe-Trading run: slower and costlier
 openai-tradingagents AAPL --capital 10000          # size the position for this much capital
-openai-tradingagents AAPL --only vibe,committee    # pick stages (vibe, committee, ta, aihf); the judge always runs
+openai-tradingagents AAPL --only vibe,committee    # pick stages (brain, vibe, committee, aihf); the judge always runs
 openai-tradingagents AAPL --backend codex          # force the ChatGPT login path
 openai-tradingagents score                         # grade past calls against later prices
 openai-tradingagents audit strategy.py --report r.md   # the brain lists bugs in a strategy, the judge confirms each one

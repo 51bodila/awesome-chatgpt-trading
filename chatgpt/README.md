@@ -10,6 +10,7 @@ How to use **ChatGPT** (chat) and **Codex** (agentic coding) with **GPT-6.3 Astr
 | [🧩 MCP servers, skills & agents](mcp-skills-agents.md) | Data and broker MCP servers, this repo's Codex skills, a skeptic custom agent |
 | [🛡️ Guardrails](guardrails.md) | Keep your agent on paper until *you* say otherwise |
 | [📄 AGENTS.md template](templates/AGENTS.md) | Drop-in project instructions for your own trading research repo |
+| [Run the desk](run-the-desk.md) | Run the openai-tradingagents desk from Codex, or check its report in a ChatGPT chat |
 
 ## What to use when
 
@@ -41,6 +42,7 @@ How to use **ChatGPT** (chat) and **Codex** (agentic coding) with **GPT-6.3 Astr
 | `$backtest <idea>` | Turns an idea into a spec and an honest backtest using `code/qtlib.py` |
 | `$quiz <topic>` | Interview-style quiz on any topic, one question at a time |
 | `$critique <file>` | Hostile quant review of a backtest or strategy |
+| `$desk <ticker>` | Runs the trading desk on a ticker and explains its GO, GO SMALLER or NO-GO verdict, on paper by default ([how](run-the-desk.md)) |
 
 **▶ Run it in Codex** (in the repo folder, after `git clone`):
 

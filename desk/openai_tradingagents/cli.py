@@ -1,7 +1,7 @@
 """openai-tradingagents command line.
 
   openai-tradingagents AAPL                     run every stage, write one report
-  openai-tradingagents AAPL --only vibe,ta      run some stages (vibe, committee, ta, aihf); the judge always runs
+  openai-tradingagents AAPL --only brain,vibe   run some stages (brain, vibe, committee, aihf); the judge always runs
   openai-tradingagents AAPL --backend codex     model calls through the Codex CLI (ChatGPT login) instead of the API
   openai-tradingagents AAPL --paper             print the Alpaca PAPER order from the latest AAPL verdict
   openai-tradingagents AAPL --paper --send      send it to Alpaca PAPER (paper-api only)
@@ -84,9 +84,8 @@ def doctor():
     from .stages import aihf_exe, vibe_exe
     for label, exe in (("vibe-trading", vibe_exe()), ("aihf (optional)", aihf_exe())):
         print(f"  {label:15s} {_ver([exe, '--version'])}  [{exe}]")
-    from .stages import sync_vibe_login
-    login = sync_vibe_login()
-    print(f"  vibe login      {'ChatGPT login found' if login != 'missing' else '- (codex backend: openai-tradingagents vibe-login)'}")
+    from .stages import vibe_home, vibe_login_ok
+    print(f"  vibe login      {'ChatGPT login found' if vibe_login_ok() else '- (codex backend: openai-tradingagents vibe-login)'}  [{vibe_home()}]")
     from .stages import ta_exe
     ta = ta_exe()
     if ta:
@@ -118,8 +117,8 @@ def doctor():
 def vibe_login():
     """Vibe-Trading's ChatGPT login, saved where the desk looks for it (<desk>/.vibe-home)."""
     from .certs import env as ca_env
-    from .stages import vibe_exe, vibe_home, vibe_login_file
-    print(f"Vibe-Trading ChatGPT login for the desk (saved in {vibe_home()}).")
+    from .stages import vibe_exe, vibe_home, vibe_login_ok
+    print(f"Vibe-Trading ChatGPT login (saved in {vibe_home()}, the same place Vibe-Trading itself uses).")
     print("A browser page opens: sign in and approve. If none opens, paste the link it prints into your browser.")
     try:
         code = subprocess.call([vibe_exe(), "provider", "login", "openai-codex"],
@@ -127,8 +126,9 @@ def vibe_login():
     except FileNotFoundError:
         print("vibe-trading is not installed: run install.ps1 / install.sh first")
         return 1
-    print("Logged in." if code == 0 and vibe_login_file().is_file() else f"Login did not finish (exit {code}).")
-    return code
+    ok = code == 0 and vibe_login_ok()
+    print("Logged in." if ok else f"Login did not finish (exit {code}).")
+    return 0 if ok else (code or 1)
 
 
 def models():
@@ -158,7 +158,7 @@ def main(argv=None):
     first = next((a for i, a in enumerate(argv) if not a.startswith("-") and (i == 0 or argv[i - 1] not in takes_value)), None)
     if first and first not in cmds:
         ap.add_argument("symbol")
-        ap.add_argument("--only", help="comma list of stages: vibe, committee, ta, aihf")
+        ap.add_argument("--only", help="comma list of stages: brain, vibe, committee, aihf (ta = brain)")
         ap.add_argument("--capital", type=float, default=10_000)
         ap.add_argument("--deep", action="store_true", help="heavier Vibe-Trading run (2 years, 30 steps): slower and costlier")
         ap.add_argument("--fast", action="store_true", help="cheapest: Vibe-Trading 4 steps + one analyst committee call")

@@ -47,3 +47,41 @@ def test_cli_out_flag_before_a_command(tmp_path, capsys):
     from openai_tradingagents import cli
     assert cli.main(["--out", str(tmp_path), "score"]) == 0
     assert "No GO calls" in capsys.readouterr().out
+
+
+def test_vibe_plain_output_keeps_answer_and_metrics(tmp_path):
+    run_dir = tmp_path / "runs" / "r2"
+    (run_dir / "artifacts").mkdir(parents=True)
+    (run_dir / "artifacts" / "metrics.csv").write_text("total_return,sharpe\n0.12,1.1\n", encoding="utf-8")
+    stdout = "\n".join([
+        "Prompt: Data pack for AAPL...", "", "  - backtest  ok 2.0s", "streamed draft text",
+        "Status: SUCCESS", "Elapsed: 1m 02s", "Run ID: r2", f"Run dir: {run_dir}",
+        "Metrics: return=0.12, sharpe=1.1, max_dd=-0.08, trades=14", "",
+        "AAPL data pack", "CAGR 12%, Sharpe 1.1 (source: yfinance, as of 2026-12-11)",
+    ])
+    ans = stages._vibe_answer(stdout, since=0)
+    assert ans.startswith("Status: SUCCESS\nMetrics: return=0.12, sharpe=1.1")
+    assert "CAGR 12%, Sharpe 1.1" in ans and "streamed draft text" not in ans
+    assert "total_return,sharpe" in ans
+
+
+def test_committee_ignores_parallel_run_for_other_symbol(tmp_path, monkeypatch):
+    monkeypatch.setenv("VIBE_TRADING_HOME", str(tmp_path))
+    mine = tmp_path / "swarm" / "runs" / "a"
+    other = tmp_path / "swarm" / "runs" / "b"
+
+    class P:
+        returncode, stdout, stderr = 0, "", ""
+
+    def fake_run(*a, **k):
+        for d, sym, rep in ((mine, "AAPL", "AAPL committee"), (other, "NVDA", "NVDA committee")):
+            d.mkdir(parents=True, exist_ok=True)
+            d.joinpath("run.json").write_text(json.dumps({"status": "completed", "user_vars": {"target": sym},
+                                                          "final_report": rep, "tasks": []}), encoding="utf-8")
+        later = time.time() + 5
+        os.utime(other / "run.json", (later, later))
+        return P()
+
+    monkeypatch.setattr(stages.subprocess, "run", fake_run)
+    r = stages.committee("AAPL")
+    assert r["output"] == "AAPL committee"

@@ -6,7 +6,7 @@ The [desk](../desk/) is **openai-tradingagents**: one command that has GPT-6.3 A
 
 | Where | What works | Can it place orders? |
 |---|---|---|
-| Codex (ChatGPT desktop app, CLI or web) | Installs and runs the desk, reads the report, explains the verdict | Paper orders only, and only when you ask for them in so many words |
+| Codex (ChatGPT desktop app, CLI or web) | Installs and runs the desk, reads the report, explains the verdict | Paper by default, and only when you ask for an order. Live orders only through the desk's gated `--live --send`, and only when you type that exact request |
 | ChatGPT chat | Research only: critique a report you paste in | No |
 
 ## Codex: the full desk

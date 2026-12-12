@@ -10,7 +10,7 @@
 | Reads your files | Files you attach | Your whole repo |
 | Runs code | In its own sandbox for analysis | On your machine, inside the Codex sandbox, with your approval |
 | Connects to tools | Apps and connectors in ChatGPT | MCP servers, skills, custom agents ([details](mcp-skills-agents.md)) |
-| In this repo | **Ask ChatGPT** buttons | `codex "..."` commands + skills `$learn` `$explain` `$backtest` `$quiz` `$critique` |
+| In this repo | **Ask ChatGPT** buttons | `codex "..."` commands + six skills `$learn` `$explain` `$backtest` `$quiz` `$critique` `$desk` |
 
 ## Step 1: Learn with ChatGPT (2 minutes)
 

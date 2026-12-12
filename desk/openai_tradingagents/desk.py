@@ -102,7 +102,23 @@ def synthetic_bars(n=400, start=100.0, seed=7):
     return out
 
 
+STAGES = ("brain", "vibe", "committee", "aihf")
+STAGE_ALIASES = {"ta": "brain"}  # older docs called the strategist stage "ta" (TradingAgents)
+
+
+def stage_names(only):
+    """Clean a --only list: trim, lowercase, map aliases. An unknown name stops the run with the valid names."""
+    if not only:
+        return None
+    names = [STAGE_ALIASES.get(x.strip().lower(), x.strip().lower()) for x in only if x.strip()]
+    bad = [x for x in names if x not in STAGES]
+    if bad:
+        raise SystemExit(f"Unknown stage for --only: {', '.join(bad)}. Valid stages: {', '.join(STAGES)} (ta = brain).")
+    return names or None
+
+
 def run(llm, sym, out_dir, capital=10_000, dry_run=False, only=None, deep=False, fast=False):
+    only = stage_names(only)
     sym = sym.upper()
     stamp = datetime.now().strftime("%Y%m%d-%H%M")
     try:

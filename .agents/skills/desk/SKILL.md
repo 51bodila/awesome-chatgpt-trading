@@ -7,10 +7,10 @@ Ticker: the symbol the user gave with this skill (for example `$desk AAPL`). If 
 
 The desk lives in `desk/` (`desk/README.md` if present). Research and paper trading only. Not financial advice.
 
-1. `cd desk`. If `.venv` is missing, run the installer: `sh install.sh` on macOS / Linux, `powershell -ExecutionPolicy Bypass -File install.ps1` on Windows. Tell me it can take a few minutes.
-2. Run `.venv/bin/openai-tradingagents doctor` (Windows: `.venv\Scripts\openai-tradingagents doctor`). Tell me which tools are installed and whether an OpenAI key or a Codex login is available. Say only "set" or "missing" for each key, never the value.
-3. If the doctor shows an `OPENAI_API_KEY` or a working `codex` login, run `.venv/bin/openai-tradingagents <SYMBOL>`. If neither is available, run `.venv/bin/openai-tradingagents <SYMBOL> --dry-run`, explain that nothing was called, and tell me how to add a key myself (in `desk/.env`, which I edit, not you) or how to log in with `codex login` and then `.venv/bin/openai-tradingagents vibe-login` (both open a browser, so I run them myself).
-4. Open the newest report in `desk/reports/` and read it to me as described below.
+1. `cd desk`. If `.venv` is missing, run the installer: `sh install.sh` on macOS / Linux, `powershell -ExecutionPolicy Bypass -File .\install.ps1` on Windows. Tell me it can take a few minutes.
+2. Run `.venv/bin/openai-tradingagents doctor` (Windows: `.venv\Scripts\openai-tradingagents.exe doctor`). Tell me which tools are installed and whether an OpenAI key or a Codex login is available. Say only "set" or "missing" for each key, never the value.
+3. If the doctor shows an `OPENAI_API_KEY` or a working `codex` login, run `.venv/bin/openai-tradingagents <SYMBOL>` (Windows: `.venv\Scripts\openai-tradingagents.exe <SYMBOL>`). If neither is available, run `.venv/bin/openai-tradingagents <SYMBOL> --dry-run` (Windows: `.venv\Scripts\openai-tradingagents.exe <SYMBOL> --dry-run`), explain that nothing was called, and tell me how to add a key myself (in `desk/.env`, which I edit, not you) or how to log in with `codex login` and then `.venv/bin/openai-tradingagents vibe-login` (Windows: `.venv\Scripts\openai-tradingagents.exe vibe-login`). Both open a browser, so I run them myself.
+4. Open the newest `desk/reports/<TICKER>-*.md` report (not a `-datapack` file) and read it to me as described below.
 
 How to read the report:
 - **Final verdict** is the one that counts. It combines the judge's call with the Python checks; Python can only make it stricter, never looser.

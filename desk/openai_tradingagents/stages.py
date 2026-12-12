@@ -17,7 +17,7 @@ from pathlib import Path
 from .roles import model_for
 
 ROOT = Path(__file__).resolve().parent.parent
-TIMEOUT = int(os.environ.get("OTA_STAGE_TIMEOUT", "900"))
+TIMEOUT = int(os.environ.get("OTA_STAGE_TIMEOUT") or os.environ.get("GD_STAGE_TIMEOUT") or "900")
 KEEP = 14_000  # characters of each tool's output kept for the judge and the report
 
 
@@ -49,7 +49,6 @@ def vibe_env(role):
     """Env for one Vibe-Trading call: provider, model and reasoning effort for this role. Returns (env, model)."""
     env = {"VIBE_TRADING_HOME": str(vibe_home()), "LANGCHAIN_REASONING_EFFORT": _effort(role)}
     if _backend() == "codex":
-        sync_vibe_login()
         model = CODEX_FALLBACK if model_for(role).startswith("gpt-6.3-astra") else model_for(role)
         env.update({"LANGCHAIN_PROVIDER": "openai-codex", "LANGCHAIN_MODEL_NAME": f"openai-codex/{model}",
                     "OPENAI_CODEX_BASE_URL": os.environ.get("OPENAI_CODEX_BASE_URL", "https://chatgpt.com/backend-api/codex/responses")})
@@ -74,9 +73,9 @@ def _run(name, cmd, env_extra, dry_run, cwd=None):
         return {"stage": name, "status": f"timed out after {TIMEOUT}s", "command": shown, "output": "", "stderr": ""}
     status = "ok" if p.returncode == 0 else f"exit {p.returncode}"
     err = p.stderr[-3000:]
-    if "OpenAI Codex is not logged in" in (p.stdout + p.stderr):
+    if needs_login(p.stdout + p.stderr):
         status = "needs login"
-        err = "Vibe-Trading has no ChatGPT login yet: run  openai-tradingagents vibe-login  once.\n" + err
+        err = LOGIN_HINT + "\n" + err
     elif "429" in (p.stdout + p.stderr):
         status = "quota (429)"
         err = (f"{env_extra.get('LANGCHAIN_MODEL_NAME', 'this model')}: OpenAI returned 429 (rate limit or no credit). "
@@ -102,8 +101,10 @@ VIBE_PROMPT = ("Build a data pack for {sym}. 1) Load 2 years of daily prices; re
 
 
 def vibe_home():
-    """Every vibe call uses <repo>/.vibe-home, so run and swarm folders are at known paths."""
-    return Path(os.environ.get("VIBE_TRADING_HOME", ROOT / ".vibe-home"))
+    """Vibe-Trading's own home: VIBE_TRADING_HOME if set, else ~/.vibe-trading, exactly as Vibe resolves it.
+    The desk shares it on purpose: Vibe's ChatGPT login is one file with one lock there, and every token refresh
+    rotates the refresh token, so a copy in a second home would break the other one (Vibe refuses shared tokens)."""
+    return Path(os.environ.get("VIBE_TRADING_HOME", "").strip() or Path.home() / ".vibe-trading").expanduser()
 
 
 # Vibe-Trading 0.1.20 keeps its ChatGPT login in <its home>/auth/openai-codex.json (src/providers/openai_codex.py).
@@ -114,19 +115,21 @@ def vibe_login_file():
     return vibe_home() / VIBE_LOGIN
 
 
-def sync_vibe_login():
-    """A plain `vibe-trading provider login openai-codex` saves the login in ~/.vibe-trading, but the desk runs Vibe with
-    its own home. Copy that login in when the desk has none or an older one. Returns "copied", "ok" or "missing"."""
-    mine, default = vibe_login_file(), Path.home() / ".vibe-trading" / VIBE_LOGIN
+def vibe_login_ok():
+    """Read-only check: the login file has the fields Vibe needs (access, refresh, account_id). Values never printed."""
     try:
-        if default.is_file() and default.resolve() != mine.resolve() and (
-                not mine.is_file() or default.stat().st_mtime > mine.stat().st_mtime):
-            mine.parent.mkdir(parents=True, exist_ok=True)
-            shutil.copy2(default, mine)
-            return "copied"
-    except OSError:
-        pass
-    return "ok" if mine.is_file() else "missing"
+        d = json.loads(vibe_login_file().read_text(encoding="utf-8"))
+        return all(d.get(k) for k in ("access", "refresh", "account_id"))
+    except (OSError, ValueError, AttributeError):
+        return False
+
+
+LOGIN_HINT = "Vibe-Trading has no working ChatGPT login: run  openai-tradingagents vibe-login  once."
+LOGIN_ERRORS = ("OpenAI Codex is not logged in", "Codex OAuth session was invalidated", "provider login openai-codex")
+
+
+def needs_login(text):
+    return any(e in text for e in LOGIN_ERRORS)
 
 
 TRACE_READER = (
@@ -151,18 +154,46 @@ def _vibe_trace_answer(run_id):
         return ""
 
 
+def _metrics(run_dir):
+    mfile = Path(run_dir or "") / "artifacts" / "metrics.csv"
+    if run_dir and mfile.is_file():
+        return "\n\nBacktest metrics (artifacts/metrics.csv):\n" + mfile.read_text(encoding="utf-8", errors="ignore")[:4000]
+    return ""
+
+
+def _vibe_plain_answer(stdout):
+    """`vibe-trading --no-rich -p` ends with a summary block, then the answer:
+    Status: SUCCESS / Elapsed: ... / Run ID: ... / Run dir: ... / Metrics: return=..., sharpe=... / (blank) / answer.
+    Returns (answer with metrics, run_dir) or ("", None) if there is no such block."""
+    lines = stdout.splitlines()
+    starts = [i for i, l in enumerate(lines[:-1]) if l.startswith("Status: ") and lines[i + 1].startswith("Elapsed: ")]
+    if not starts:
+        return "", None
+    i, head, run_dir = starts[-1], [], None
+    while i < len(lines) and lines[i].strip():
+        head.append(lines[i])
+        if lines[i].startswith("Run dir: "):
+            run_dir = lines[i][len("Run dir: "):].strip()
+        i += 1
+    body = "\n".join(lines[i:]).strip()
+    summary = "\n".join(l for l in head if l.startswith(("Status: ", "Metrics: ", "Reason: ", "Review: ")))
+    return (summary + ("\n\n" + body if body else "") + _metrics(run_dir)).strip(), run_dir
+
+
 def _vibe_answer(stdout, since):
-    """vibe-trading --json prints only {status, run_id, run_dir, reason}. The answer is the last trace entry of type
-    "answer"; backtest metrics are in <run_dir>/artifacts/metrics.csv. Falls back to the newest session transcript."""
+    """The answer Vibe-Trading printed (plain mode), plus <run_dir>/artifacts/metrics.csv. Older --json output is still
+    read through the run trace. Falls back to the newest session transcript."""
+    ans, _ = _vibe_plain_answer(stdout)
+    if ans:
+        return ans
     for line in reversed(stdout.strip().splitlines()):
         try:
             j = json.loads(line)
         except json.JSONDecodeError:
             continue
-        ans = _vibe_trace_answer(j["run_id"]) if j.get("run_id") else ""
-        mfile = Path(j.get("run_dir") or "") / "artifacts" / "metrics.csv"
-        if mfile.is_file():
-            ans += "\n\nBacktest metrics (artifacts/metrics.csv):\n" + mfile.read_text(encoding="utf-8", errors="ignore")[:4000]
+        if not isinstance(j, dict):
+            continue
+        ans = (_vibe_trace_answer(j["run_id"]) if j.get("run_id") else "") + _metrics(j.get("run_dir"))
         if ans.strip():
             return ans
         break
@@ -198,9 +229,10 @@ def vibe_usage(since):
 def vibe_trading(sym, dry_run=False, deep=False, plan="(no plan: test a 20/50 SMA crossover)", iters=None):
     import time
     since = time.time() - 1
-    iters = str(iters or os.environ.get("OTA_VIBE_MAX_ITER", "30" if deep else "10"))
+    iters = str(iters or os.environ.get("OTA_VIBE_MAX_ITER", "40" if deep else "20"))
     prompt = (VIBE_PROMPT if deep else VIBE_PROMPT_FAST).format(sym=sym, plan=plan)
-    cmd = [vibe_exe(), "--no-rich", "-p", prompt, "--max-iter", iters, "--json"]
+    # plain text, not --json: in --json mode Vibe prints only {status, run_id, run_dir, reason} and drops the answer
+    cmd = [vibe_exe(), "--no-rich", "-p", prompt, "--max-iter", iters]
     env, model = vibe_env("collector")
     r = _run("Vibe-Trading", cmd, env, dry_run)
     r["model"] = model
@@ -211,6 +243,22 @@ def vibe_trading(sym, dry_run=False, deep=False, plan="(no plan: test a 20/50 SM
 
 
 # 2. analyst -> Vibe-Trading investment committee ---------------------------------------------------------
+def _committee_runs(sym, since):
+    """Swarm runs started for this symbol since `since`, oldest first. Matching on user_vars.target keeps two desk runs
+    in parallel (one Vibe home) from reading each other's committee."""
+    out = []
+    for f in (vibe_home() / "swarm" / "runs").glob("*/run.json"):
+        try:
+            if f.stat().st_mtime < since:
+                continue
+            target = (json.loads(f.read_text(encoding="utf-8")).get("user_vars") or {}).get("target")
+        except (OSError, ValueError, AttributeError):
+            continue
+        if target in (None, sym):
+            out.append(f)
+    return sorted(out, key=lambda f: f.stat().st_mtime)
+
+
 def committee(sym, dry_run=False):
     import time
     since = time.time() - 1
@@ -221,8 +269,8 @@ def committee(sym, dry_run=False):
     r = _run("Investment committee (Vibe-Trading)", cmd, env, dry_run)
     r["model"] = model
     if not dry_run:
-        runs = sorted((vibe_home() / "swarm" / "runs").glob("*/run.json"), key=lambda p: p.stat().st_mtime)
-        if runs and runs[-1].stat().st_mtime >= since:
+        runs = _committee_runs(sym, since)
+        if runs:
             run = json.loads(runs[-1].read_text(encoding="utf-8"))
             summaries = [f"[{t.get('agent_id', t.get('id'))}] {t['summary']}" for t in run.get("tasks", []) if t.get("summary")]
             if run.get("final_report") or summaries:
@@ -230,9 +278,12 @@ def committee(sym, dry_run=False):
             if run.get("status") == "failed":
                 errs = [json.loads(t.read_text(encoding="utf-8")).get("error") or "" for t in (runs[-1].parent / "tasks").glob("*.json")]
                 msg = next((e for e in errs if "429" in e), next((e for e in errs if e), ""))
-                r["status"] = "quota (429)" if "429" in msg else "failed"
-                r["stderr"] = ((f"{model}: OpenAI returned 429 (rate limit or no credit). "
-                                "Check usage limits and billing at platform.openai.com.\n") if "429" in msg else "") + msg[:600]
+                if r["status"] == "needs login" or needs_login(msg):
+                    r["status"], r["stderr"] = "needs login", LOGIN_HINT + "\n" + msg[:600]
+                else:
+                    r["status"] = "quota (429)" if "429" in msg else "failed"
+                    r["stderr"] = ((f"{model}: OpenAI returned 429 (rate limit or no credit). "
+                                    "Check usage limits and billing at platform.openai.com.\n") if "429" in msg else "") + msg[:600]
         r["usage"] = vibe_usage(since)
     return r
 

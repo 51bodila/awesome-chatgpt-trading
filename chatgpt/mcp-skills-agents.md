@@ -2,7 +2,7 @@
 
 # 🧩 MCP servers, skills & agents for trading
 
-Codex gets its reach from three things: **MCP servers** (live data and broker connections), **skills** (packaged know-how, like the five in this repo) and **custom agents** (specialist reviewers it can hand work to). This page shows how to set up each one, with the exact file paths and formats from the official Codex docs. For a large catalogue of trading MCP servers, each tagged by what it can do with your money, see **[quants.md/mcps](https://quants.md/mcps/)** and **[quants.md/brokers](https://quants.md/brokers/)**.
+Codex gets its reach from three things: **MCP servers** (live data and broker connections), **skills** (packaged know-how, like the six in this repo) and **custom agents** (specialist reviewers it can hand work to). This page shows how to set up each one, with the exact file paths and formats from the official Codex docs. For a large catalogue of trading MCP servers, each tagged by what it can do with your money, see **[quants.md/mcps](https://quants.md/mcps/)** and **[quants.md/brokers](https://quants.md/brokers/)**.
 
 **Money tags:** 🟢 Read-only · 🟡 Paper first · 🔴 Can trade live
 

@@ -50,10 +50,10 @@ Six skills: `learn` · `explain <strategy>` · `backtest <idea>` · `quiz <topic
 
 `desk/` holds **openai-tradingagents**, a runnable research desk: GPT-6.3 Astra plans and judges, cheaper models and popular open-source trading repos do the legwork, and Python rules check the result. When the user asks to run the desk or analyse a ticker (for example "Run the desk on AAPL"), use the `desk` skill (`.agents/skills/desk/SKILL.md`):
 
-1. `cd desk`. If `.venv` is missing, run the installer (`sh install.sh`, or `install.ps1` on Windows).
-2. Run `openai-tradingagents doctor` from `.venv` and report what is installed and which keys are "set" or "missing".
-3. Run `openai-tradingagents <SYMBOL>`. If there is no OpenAI key and no Codex login, run `openai-tradingagents <SYMBOL> --dry-run` instead and say that nothing was called.
-4. Summarise the verdict table from the newest report in `desk/reports/`: final verdict, direction, entry, stop, targets, size, and every rule or law that failed or cut the size.
+1. `cd desk`. If `.venv` is missing, run the installer (`sh install.sh`, or `powershell -ExecutionPolicy Bypass -File .\install.ps1` on Windows).
+2. Run `.venv/bin/openai-tradingagents doctor` (Windows: `.venv\Scripts\openai-tradingagents.exe doctor`) and report what is installed and which keys are "set" or "missing".
+3. Run `openai-tradingagents <SYMBOL>` by the same full path. If there is no OpenAI key and no Codex login, run `openai-tradingagents <SYMBOL> --dry-run` instead and say that nothing was called.
+4. Summarise the verdict table from the newest `desk/reports/<TICKER>-*.md` report (not a `-datapack` file): final verdict, direction, entry, stop, targets, size, and every rule or law that failed or cut the size.
 
 Desk rules, on top of the safety rules above:
 

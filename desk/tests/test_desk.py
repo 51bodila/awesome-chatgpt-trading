@@ -128,3 +128,17 @@ def test_null_optional_fields_count_as_missing(monkeypatch):
     assert "target" not in r["judge"] or r["judge"]["target"] is not None   # null target dropped, 2.5R fallback used
     assert r["judge"]["target_2"] == 119.9 + 2.5 * 5.0
     desk.report_md(r, llm.usage.table())
+
+
+def test_only_maps_ta_to_brain_and_rejects_unknown(monkeypatch):
+    import pytest
+    assert desk.stage_names(["ta", " Vibe "]) == ["brain", "vibe"]
+    assert desk.stage_names(None) is None
+    with pytest.raises(SystemExit) as e:
+        desk.stage_names(["vibe", "judge"])
+    assert "judge" in str(e.value) and "brain, vibe, committee, aihf" in str(e.value)
+    _patch(monkeypatch, {})
+    llm = FakeLLM({"verdict": "NO-GO", "decision": "no trade", "reasons": ["r"]})
+    r = desk.run(llm, "TEST", str(_tmp()), capital=10_000, only=["ta"])
+    assert [c[0] for c in llm.calls] == ["brain", "judge"]                 # ta runs the strategist (brain) stage
+    assert len(r["stages"]) == 1                                            # no Vibe-Trading or committee stage

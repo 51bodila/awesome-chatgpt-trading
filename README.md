@@ -53,18 +53,27 @@ Say hi. Codex reads [AGENTS.md](AGENTS.md) and first asks whether you want to le
 Open github.com/51bodila/awesome-chatgpt-trading and read its README and AGENTS.md. Ask me one question first: do I want to learn quant trading from zero, or trade now with the repo's trading agents? Then guide me step by step through the path I pick.
 ```
 
-### B. Trade now: the desk in 4 commands
+### B. Trade now: the desk in 3 commands
 
 GPT-6.3 Astra writes the trade idea, Vibe-Trading backtests it, a committee argues bull against bear, and an Astra judge sets GO, GO SMALLER or NO-GO with entry, stop, two targets and size. Hard risk rules and 19 Jane Street-inspired rules in plain Python can only cut a trade, never loosen it.
 
+From the `awesome-chatgpt-trading` folder you cloned above, on macOS or Linux:
+
 ```bash
-cd awesome-chatgpt-trading/desk
-./install.sh                              # Windows: .\install.ps1
-source .venv/bin/activate                 # Windows: .venv\Scripts\activate
-openai-tradingagents AAPL --dry-run       # shows every step, calls nothing
+cd desk
+./install.sh
+.venv/bin/openai-tradingagents AAPL --dry-run       # shows every step, calls nothing
 ```
 
-It runs with an `OPENAI_API_KEY` (GPT-6.3 Astra through the API) or with no key on your ChatGPT plan through `codex login` (Codex falls back to gpt-6.2-sol there, and the report names the model that ran). In Codex you can just say "Run the desk on AAPL". Research and paper trading by default; live trading is off until you enable it, behind every gate in [desk/LIVE.md](desk/LIVE.md). Not financial advice.
+On Windows (PowerShell):
+
+```powershell
+cd desk
+powershell -ExecutionPolicy Bypass -File .\install.ps1
+.venv\Scripts\openai-tradingagents.exe AAPL --dry-run   # shows every step, calls nothing
+```
+
+It runs with an `OPENAI_API_KEY` (GPT-6.3 Astra through the API) or with no key on your ChatGPT plan through `codex login` plus `openai-tradingagents vibe-login` once for the Vibe-Trading backtests (Codex falls back to gpt-6.2-sol there, and the report names the model that ran). In Codex you can just say "Run the desk on AAPL" ([how to run the desk from ChatGPT or Codex](chatgpt/run-the-desk.md)). Research and paper trading by default; live trading is off until you enable it, behind every gate in [desk/LIVE.md](desk/LIVE.md). Not financial advice.
 
 ### A. Learn: three ways in
 
@@ -81,7 +90,7 @@ It runs with an `OPENAI_API_KEY` (GPT-6.3 Astra through the API) or with no key 
 <a href="hedge-fund/README.md"><img alt="One prompt, one AI hedge fund (paper trading) with GPT-6.3 Astra" src="assets/astra-hedge-fund-card.png" width="100%"></a>
 
 > [!NOTE]
-> For long jobs like path C, choose **GPT-6.3 Astra** in Codex (in the ChatGPT desktop app), then select the **infinity button (∞)** next to the reasoning slider. In this persistent mode (beta) the model keeps working on one request for hours (up to 24 h). It can use substantially more tokens, so start small. GPT-6.3 Astra scores 67.3% on Terminal-Bench 4.1 at $4.40 per task.
+> For long jobs like way 3 (the AI hedge fund), choose **GPT-6.3 Astra** in Codex (in the ChatGPT desktop app), then select the **infinity button (∞)** next to the reasoning slider. In this persistent mode (beta) the model keeps working on one request for hours (up to 24 h). It can use substantially more tokens, so start small. GPT-6.3 Astra scores 67.3% on Terminal-Bench 4.1 at $4.40 per task.
 
 ---
 
@@ -168,7 +177,7 @@ Full details, checkpoints and links: **[🗺️ learning-map/README.md](learning
 - [Overview](chatgpt/README.md) · [Getting started with Codex](chatgpt/getting-started.md) · [100 copy-paste prompts](chatgpt/prompts.md)
 - [Research workflows](chatgpt/workflows.md): idea → spec → backtest → walk-forward → paper → live
 - [MCP servers, skills & agents](chatgpt/mcp-skills-agents.md) · [Safety guardrails](chatgpt/guardrails.md) · [AGENTS.md template](chatgpt/templates/AGENTS.md)
-- Built-in skills when you open this repo in Codex: `learn` `explain` `backtest` `quiz` `critique` (how to use them: [chatgpt/README.md](chatgpt/README.md))
+- Six built-in skills when you open this repo in Codex: `learn` `explain` `backtest` `quiz` `critique` `desk` (how to use them: [chatgpt/README.md](chatgpt/README.md)) · [Run the desk from ChatGPT or Codex](chatgpt/run-the-desk.md)
 - [🏦 One prompt, one AI hedge fund (paper trading)](hedge-fund/README.md)
 
 ### 🪙 On-chain & crypto

@@ -9,15 +9,16 @@ def _clear(monkeypatch):
 
 def test_vibe_api_env_and_flags(monkeypatch):
     _clear(monkeypatch)
-    monkeypatch.setenv("OPENAI_API_KEY", "sk-test")
+    monkeypatch.setenv("OPENAI_API_KEY", "sk-SECRET-MARKER-7f3a")
     env, model = stages.vibe_env("collector")
     assert env["LANGCHAIN_PROVIDER"] == "openai" and env["LANGCHAIN_MODEL_NAME"] == model
-    assert env["OPENAI_API_KEY"] == "sk-test" and "GOOGLE_API_KEY" not in env and "GEMINI_API_KEY" not in env
+    assert env["OPENAI_API_KEY"] == "sk-SECRET-MARKER-7f3a" and "GOOGLE_API_KEY" not in env and "GEMINI_API_KEY" not in env
     r = stages.vibe_trading("AAPL", dry_run=True, plan="test")
     assert r["status"] == "dry-run"
-    for flag in ("--no-rich", "-p", "--max-iter", "--json"):
+    for flag in ("--no-rich", "-p", "--max-iter"):
         assert flag in r["command"]
-    assert "sk-test" not in r["command"]
+    assert "--json" not in r["command"].split()  # --json drops Vibe's answer
+    assert "SECRET-MARKER" not in r["command"]
 
 
 def test_vibe_codex_uses_oauth_provider_and_fallback(monkeypatch):

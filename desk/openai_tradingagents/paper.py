@@ -107,7 +107,7 @@ def paper(symbol, out_dir, send=False):
         print(f"Latest {s} verdict ({saved.get('generated')}): {saved.get('final')}. No order.")
         return 0
     if s.endswith(("USDT", "-USD", "USDC")):
-        print("Crypto: Alpaca paper bracket orders are stocks-only. Use the NautilusTrader sandbox (README, next steps).")
+        print("Crypto: Alpaca paper bracket orders are stocks-only, so no order was built.")
         return 1
     orders, err = build_orders(o)
     if err:

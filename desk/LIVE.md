@@ -7,10 +7,15 @@ This is research software, not financial advice. A model verdict can be wrong, a
 
 `openai-tradingagents AAPL --live` reads `reports/AAPL-latest.order.json` (the same file `--paper` uses), builds the
 same bracket orders as paper (limit entry, take profit, stop loss; half the shares at Target 1, the rest at Target 2),
-runs every gate below and prints the orders. It sends nothing.
+runs the local checks only and prints the orders. It sends nothing. The local checks are: the research is not a
+`--dry-run`, says GO or GO SMALLER and is younger than `OTA_LIVE_MAX_AGE_MIN`; the symbol is a stock, not crypto; no
+KILL file; the endpoint allow-list; the orders match the validated plan within the 20% position cap (without your existing
+position, which is read from the account only with `--send`); buy side only; the notional cap `OTA_LIVE_MAX_NOTIONAL` with today's journal; the
+`OTA_LIVE_MAX_ORDERS_PER_DAY` cap; and the same research was not sent before. The enable flag `OTA_ENABLE_LIVE`, the
+live keys, the account, the market clock, the price and the typed confirmation are checked only with `--send`.
 
-`openai-tradingagents AAPL --live --send` runs the same gates, then the account checks, then asks you to type the
-order. Only then does it post to `https://api.alpaca.markets/v2/orders`. The AI never types the order: the orders are
+`openai-tradingagents AAPL --live --send` runs the same local checks, then the remaining gates below, then asks you to
+type the order. Only then does it post to `https://api.alpaca.markets/v2/orders`. The AI never types the order: the orders are
 built in Python from the validated plan and must match it field by field.
 
 Live brackets use `time_in_force: gtc`, so the stop does not expire at the close. Paper keeps `day`.
