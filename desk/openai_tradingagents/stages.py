@@ -174,6 +174,24 @@ _SUMMARY = re.compile(r"Status: [A-Z_]+\r?\nElapsed: ")
 _TIPS = ("Dashboard:", "Tip:", "vibe-trading --show", "vibe-trading --continue", "Continue:", "Show:")
 
 
+_LINK = re.compile(r"\]\(([^)\s:#]+)\)")
+
+
+def _absolute_links(text, run_dir):
+    """Vibe links its files relative to its run folder (e.g. [metrics](desk_metrics.csv)); the report lives elsewhere,
+    so point those links at the real files."""
+    if not run_dir:
+        return text
+
+    def fix(m):
+        for base in (Path(run_dir), Path(run_dir) / "artifacts"):
+            f = base / m.group(1)
+            if f.is_file():
+                return "](" + f.resolve().as_uri() + ")"
+        return m.group(0)
+    return _LINK.sub(fix, text)
+
+
 def _vibe_plain_answer(stdout):
     """`vibe-trading --no-rich -p` ends with a summary block, then the answer:
     Status: SUCCESS / Elapsed: ... / Run ID: ... / Run dir: ... / Metrics: return=..., sharpe=... / (blank) / answer.
@@ -191,7 +209,7 @@ def _vibe_plain_answer(stdout):
     body = lines[i:]
     while body and (not body[-1].strip() or body[-1].strip().startswith(_TIPS)):
         body.pop()
-    body = "\n".join(body).strip()
+    body = _absolute_links("\n".join(body).strip(), run_dir)
     summary = "\n".join(l for l in head if l.startswith(("Status: ", "Metrics: ", "Reason: ", "Review: ")))
     return (summary + ("\n\n" + body if body else "") + _metrics(run_dir)).strip(), run_dir
 

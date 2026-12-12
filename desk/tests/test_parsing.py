@@ -138,3 +138,13 @@ def test_usage_counts_only_the_stage_own_run(tmp_path, monkeypatch):
         d.joinpath("llm_usage.json").write_text(json.dumps({"totals": {"input_tokens": n, "calls": 1}}))
     assert stages.vibe_usage(0, run_dir=tmp_path / "runs" / "mine")["input_tokens"] == 10
     assert stages.vibe_usage(0)["input_tokens"] == 109
+
+
+def test_vibe_run_folder_links_become_absolute(tmp_path):
+    (tmp_path / "artifacts").mkdir()
+    (tmp_path / "artifacts" / "desk_metrics.csv").write_text("x\n")
+    stdout = ("Status: SUCCESS\nElapsed: 1s\nRun dir: " + str(tmp_path) +
+              "\n\nSee [window metrics](desk_metrics.csv) and [site](https://example.com) and [gone](missing.csv)")
+    ans, _ = stages._vibe_plain_answer(stdout)
+    assert "](" + (tmp_path / "artifacts" / "desk_metrics.csv").resolve().as_uri() + ")" in ans
+    assert "[site](https://example.com)" in ans and "[gone](missing.csv)" in ans

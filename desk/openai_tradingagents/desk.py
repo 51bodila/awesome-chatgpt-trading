@@ -139,7 +139,9 @@ def run(llm, sym, out_dir, capital=10_000, dry_run=False, only=None, deep=False,
     st = []
     # 1. the strategist (GPT-6.3 Astra) is the brain and runs first: thesis + test plan
     if "brain" in todo:
-        plan, brain_stage = brain.think(llm, sym, mtxt, dry_run)
+        span = (f"\nBacktest history available: {len(history)} daily bars, {history[0][0]} to {history[-1][0]}. "
+                "Fit every train, test, embargo and walk-forward window inside this history.")
+        plan, brain_stage = brain.think(llm, sym, mtxt + span, dry_run)
         st.append(brain_stage)
     else:
         plan = dict(brain.DEFAULT_PLAN)
