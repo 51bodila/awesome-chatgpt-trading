@@ -168,7 +168,7 @@ openai-tradingagents AAPL --paper --send    # send it to Alpaca PAPER
 
 ## Live trading (off by default)
 
-Live trading is off unless you turn it on, and we have never tested it with real money ourselves. Read [LIVE.md](LIVE.md) first.
+Live trading is off unless you turn it on. Run it on paper first, and read [LIVE.md](LIVE.md) before you switch.
 
 1. It needs both flags: `openai-tradingagents AAPL --live --send`. Without `--send` it only prints the order.
 2. It needs `OTA_ENABLE_LIVE=yes` in `.env` and separate live keys `ALPACA_LIVE_KEY` and `ALPACA_LIVE_SECRET`.

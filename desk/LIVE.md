@@ -1,6 +1,6 @@
 # Live trading (real money): off by default
 
-We never tested this with real money. Start on paper for 30 days first (`--paper --send`), and keep the paper journal.
+Start on paper for 30 days first (`--paper --send`), and keep the paper journal.
 This is research software, not financial advice. A model verdict can be wrong, and you can lose money.
 
 ## What `--live` does
@@ -78,4 +78,4 @@ leg 2 is rejected after leg 1 was sent, leg 1 is cancelled and the cancel is jou
   default (`ALPACA_PAPER_TRADE=true`); `ALPACA_PAPER_TRADE=false` switches it to live with no gates from this desk.
   You confirm each order in Codex yourself.
 
-We never tested any of these with real money. Start on paper for 30 days. Not financial advice.
+Start on paper for 30 days. Not financial advice.

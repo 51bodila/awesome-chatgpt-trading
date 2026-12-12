@@ -88,12 +88,12 @@ def _run(name, cmd, env_extra, dry_run, cwd=None):
 # 1. collector -> Vibe-Trading -------------------------------------------------------------------------
 # Purged walk-forward (idea from the Kaggle Jane Street Market Prediction solutions; no code copied)
 EMBARGO = ("Leave an embargo gap of at least max(longest lookback, holding period) bars between every train and test window, and report: the embargo in bars, the longest lookback in bars, the holding period in bars, the last out-of-sample date, and the return of the recent half vs the older half of the test period. ")
-VIBE_PROMPT_FAST = ("Data pack for {sym}, keep it short. Load 1 year of daily prices; report last close, 20/60/250-day "
+VIBE_PROMPT_FAST = ("Data pack for {sym}, keep it short. Use daily prices (the PRICE DATA file when given, else load 1 year); report last close, 20/60/250-day "
                     "returns, volatility and max drawdown. Backtest buy-and-hold plus the strategies in the PLAN below, with "
                     "fees, and run a walk-forward check (3 windows). " + EMBARGO + "Report CAGR, Sharpe, max drawdown and trade count for "
                     "each. List up to 5 news headlines from the last 14 days with date and URL. Source and as-of date for "
                     "every number; only numbers your tools returned. Under 400 words.\n\nPLAN (from the desk's lead analyst)\n{plan}")
-VIBE_PROMPT = ("Build a data pack for {sym}. 1) Load 2 years of daily prices; report last close, 20/60/250-day returns, "
+VIBE_PROMPT = ("Build a data pack for {sym}. 1) Use daily prices (the PRICE DATA file when given, else load 2 years); report last close, 20/60/250-day returns, "
                "volatility, max drawdown. 2) Load the latest financial statements and key ratios (revenue, margins, EPS, "
                "debt, free cash flow) if the asset has them. 3) List news headlines from the last 14 days with date and URL. "
                "4) Backtest buy-and-hold and each strategy in the PLAN below with realistic fees; run walk-forward validation "
@@ -258,7 +258,7 @@ PRICE_NOTE = ("PRICE DATA (use this first): {n} daily OHLCV bars for {sym}, {fir
               "file with pandas for every price-based number, every backtest and every walk-forward window. Do not start "
               "history_data jobs, broker or connector calls, or other price downloads. Use other tools only for "
               "fundamentals and news. If the file lacks something a strategy needs (for example perpetual funding), say "
-              "so and test what the file supports. ")
+              "so and test what the file supports. Size every train, test and embargo window to the bars in this file. ")
 
 
 def price_csv(sym, bars, source, dry_run=False):

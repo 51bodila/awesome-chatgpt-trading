@@ -122,13 +122,14 @@ def run(llm, sym, out_dir, capital=10_000, dry_run=False, only=None, deep=False,
     sym = sym.upper()
     stamp = datetime.now().strftime("%Y%m%d-%H%M")
     try:
-        bars = data.daily_bars(sym)
+        history = data.daily_bars(sym, days=1300)  # about 5 years for Vibe's walk-forward windows
+        bars = history[-400:]  # the desk's own metrics use the last 400 bars
     except (OSError, ValueError, KeyError, IndexError, SystemExit) as e:
         if not dry_run:
             raise
         # dry run only: no network needed (CI, offline). Clearly fake prices, never used for a real verdict.
         print(f"Price data unreachable ({type(e).__name__}); dry run continues on synthetic bars.")
-        bars = synthetic_bars()
+        bars = history = synthetic_bars()
         synthetic = True
     else:
         synthetic = False
@@ -150,7 +151,7 @@ def run(llm, sym, out_dir, capital=10_000, dry_run=False, only=None, deep=False,
         # Vibe gets the desk's own bars as a CSV (its own history download often stalls); never the synthetic ones
         source = "Binance spot" if data.is_crypto(sym) else "Yahoo Finance"
         f_vibe = ex.submit(stages.vibe_trading, sym, dry_run, deep, ptxt, iters,
-                           None if synthetic else bars, source) if "vibe" in todo else None
+                           None if synthetic else history, source) if "vibe" in todo else None
         f_com = ex.submit(stages.committee, sym, dry_run) if "committee" in todo and not fast else None
         vibe = f_vibe.result() if f_vibe else {"stage": "Vibe-Trading", "status": "not run", "output": "", "model": ""}
         com = f_com.result() if f_com else None
