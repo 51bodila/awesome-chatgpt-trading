@@ -171,7 +171,7 @@ def main(argv=None):
             print(f"{s['stage']:14s} {s.get('model', ''):18s} {s['status']}" + (f"  $ {s['command']}" if args.dry_run else ""))
             if str(s["status"]).startswith(("failed", "needs")) and s.get("stderr"):
                 print("               " + s["stderr"].splitlines()[0][:200])
-        print(f"Judge          {model_for('judge'):18s} {r['judge_engine']}")
+        print(f"Judge          {r['judge_engine']}")  # the engine label names the model that really ran
         print(f"Verdict: {r['final']}")
         o = r["order"]
         if o:

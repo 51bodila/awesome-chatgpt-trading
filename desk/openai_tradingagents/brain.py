@@ -69,7 +69,8 @@ def think(llm, sym, snapshot, dry_run=False):
             # the label names the backend and the model that really ran (codex may fall back to another model)
             ran = f"{getattr(llm, 'backend', 'api')}: {getattr(llm, 'last_model', None) or model_for('strategist')}"
             plan["source"] = f"direct ({ran})"
-            return plan, {**stage, "status": f"ok (direct, {ran})", "output": json.dumps(plan, indent=1)}
+            real = getattr(llm, "last_model", None) or model_for("strategist")
+            return plan, {**stage, "model": real, "status": f"ok (direct, {ran})", "output": json.dumps(plan, indent=1)}
         if dry_run or plan.get("dry_run"):
             return dict(DEFAULT_PLAN), {**stage, "status": "dry-run", "output": ""}
         raise ValueError("no plan in the answer")
