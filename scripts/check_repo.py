@@ -6,7 +6,7 @@ Fails (exit 1) and lists every problem when it finds:
   * a mention of another AI vendor or its models outside the allowed places
     (NOTICE.md, LICENSE and the single Terminal-Bench comparison line in
     README.md), in file contents or file names
-  * a third-party author credit or the name of an older course repo, anywhere
+  * the name of an older course repo (an old credit line), anywhere
   * a relative link in a .md file whose target does not exist
   * a link to a dropped translation (ja/, zh-CN/, README.ja*, README.zh*)
   * a link to the original vendor's chat site
@@ -24,7 +24,6 @@ from urllib.parse import unquote
 # Words are split so this file does not flag itself.
 VENDOR = "clau" + "de"
 COMPANY = "anthro" + "pic"
-AUTHOR = "old" + "-credit-name"
 CREDIT_MARKER = "awesome-" + VENDOR + "-trading"          # an older course repo name
 BENCH_LINE = VENDOR.capitalize() + " Fable 5.2"           # allowed once, README.md only
 CHAT_SITE = VENDOR + ".ai"
@@ -36,7 +35,6 @@ BINARY_EXT = {".png", ".jpg", ".jpeg", ".gif", ".webp", ".ico", ".pdf", ".zip", 
               ".woff", ".woff2", ".ttf", ".otf", ".mp4", ".mov", ".parquet", ".pkl"}
 
 VENDOR_RE = re.compile(f"{VENDOR}|{COMPANY}", re.I)
-AUTHOR_RE = re.compile(AUTHOR, re.I)
 CREDIT_RE = re.compile(re.escape(CREDIT_MARKER), re.I)
 CHAT_RE = re.compile(re.escape(CHAT_SITE), re.I)
 TRANSLATION_RE = re.compile(r"(?:^|/)(?:ja|zh-CN|zh-cn|zh)(?:/|$)|README\.(?:ja|zh)", re.I)
@@ -129,7 +127,7 @@ def main() -> int:
         for no, line in enumerate(text.splitlines(), 1):
             if m := CHAT_RE.search(line):
                 problems["vendor chat URL"].append(snippet(rel, no, line, m))
-            if (m := AUTHOR_RE.search(line)) or (m := CREDIT_RE.search(line)):
+            if m := CREDIT_RE.search(line):
                 problems["old credit"].append(snippet(rel, no, line, m))
             if exempt:
                 continue
