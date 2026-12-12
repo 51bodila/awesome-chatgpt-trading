@@ -127,7 +127,6 @@ def test_auto_backend_choice(monkeypatch):
 
 def test_codex_fallback(monkeypatch):
     monkeypatch.setattr(llm, "find_codex", lambda: "/usr/bin/codex")
-    monkeypatch.setattr(llm.os, "name", "posix")
     runs = []
 
     class P:
@@ -151,10 +150,12 @@ def test_codex_fallback(monkeypatch):
     assert json.loads(text)["verdict"] == "NO-GO" and len(runs) == 2
     first = runs[0]
     assert first[:6] == ["/usr/bin/codex", "exec", "--skip-git-repo-check", "--ephemeral", "-s", "read-only"]
-    assert 'model_reasoning_effort="xhigh"' in first and first[-1] == "SYS\n\nPROMPT"
+    # on Windows every prompt goes through stdin ("-"), elsewhere short prompts are the last argument
+    assert 'model_reasoning_effort="xhigh"' in first and first[-1] in ("SYS\n\nPROMPT", "-")
     assert runs[1][runs[1].index("-m") + 1] == llm.CODEX_FALLBACK
     role, model, *_rest, note = c.usage.rows[0]
     assert model == llm.CODEX_FALLBACK and "fallback from gpt-6.3-astra" in role and note == "ChatGPT plan"
+    assert c.last_model == llm.CODEX_FALLBACK  # labels in brain.py and judge.py read this, never the requested model
 
 
 def test_codex_other_error_raises(monkeypatch):

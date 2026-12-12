@@ -114,6 +114,7 @@ class OpenAIClient:
         self.use_cache = use_cache
         self.usage = Usage()
         self.codex = None
+        self.last_model = None  # the model that really answered the last call (codex may fall back)
         self.backend = "dry-run" if dry_run else self._pick(backend or "auto")
 
     def _pick(self, backend):
@@ -141,6 +142,7 @@ class OpenAIClient:
         if self.use_cache and cpath.exists() and not self.dry_run:
             hit = json.loads(cpath.read_text(encoding="utf-8"))
             self.usage.add(role + " (cached)", hit.get("model", model), 0, 0, 0.0, note="0.0000")
+            self.last_model = hit.get("model", model)
             return hit["text"]
         if self.dry_run:
             text = f"[dry-run: {role} on {model} ({effort}); prompt was {len(prompt):,} chars]"
@@ -156,6 +158,7 @@ class OpenAIClient:
         else:
             text, ran, tin, tout = self._api(role, model, effort, system, prompt, json_mode, schema)
             self.usage.add(role, ran, tin, tout, time.time() - t0)
+        self.last_model = ran
         if self.use_cache:
             CACHE_DIR.mkdir(exist_ok=True)
             cpath.write_text(json.dumps({"model": ran, "text": text}), encoding="utf-8")

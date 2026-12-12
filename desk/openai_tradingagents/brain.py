@@ -61,7 +61,7 @@ def think(llm, sym, snapshot, dry_run=False):
     if plan:
         plan["source"] = "TradingAgents on " + model_for("strategist")
         return plan, ta
-    stage = {**ta, "stage": "Astra strategist (TradingAgents not available)" if ta["status"] in ("not available", "not installed") else ta["stage"]}
+    stage = {**ta, "stage": "Strategist (TradingAgents not available)" if ta["status"] in ("not available", "not installed") else ta["stage"]}
     try:
         text = llm.ask("brain", model_for("strategist"), "You are the strategist (the brain) of a trading desk.", q, schema=PLAN_SCHEMA)
         plan = parse_json(text)

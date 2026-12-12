@@ -47,7 +47,7 @@ Output of `openai-tradingagents AAPL --dry-run --backend api` (a dry run calls n
 
 ```text
 Backend        dry-run
-Astra strategist (TradingAgents not available) gpt-6.3-astra      dry-run  $ tradingagents -p <question> --model openai/gpt-6.3-astra --reasoning high --limit question.time=20m
+Strategist (TradingAgents not available) gpt-6.3-astra      dry-run  $ tradingagents -p <question> --model openai/gpt-6.3-astra --reasoning high --limit question.time=20m
 Vibe-Trading   gpt-6.3-astra      dry-run  $ vibe-trading --no-rich -p "Data pack for AAPL ..." --max-iter 10 --json
 Investment committee (Vibe-Trading) gpt-6.3-astra      dry-run  $ vibe-trading --swarm-run investment_committee "{"target": "AAPL", "market": "US"}"
 Judge          gpt-6.3-astra      dry-run

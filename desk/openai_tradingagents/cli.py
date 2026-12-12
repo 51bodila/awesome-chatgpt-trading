@@ -60,7 +60,7 @@ def _ver(cmd):
 def _codex_login():
     """'logged in with ChatGPT' / 'not logged in'. Only a summary is printed, never the account details."""
     try:
-        p = subprocess.run(["codex", "login", "status"], capture_output=True, text=True, timeout=15)
+        p = subprocess.run([shutil.which("codex") or "codex", "login", "status"], capture_output=True, text=True, timeout=15)
     except (FileNotFoundError, subprocess.TimeoutExpired, OSError) as e:
         return f"unknown ({type(e).__name__})"
     txt = (p.stdout + p.stderr).lower()
