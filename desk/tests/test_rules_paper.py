@@ -58,3 +58,16 @@ def test_limits_read_ota_first_then_old_gd(monkeypatch):
     assert rules.mandate()["max_risk_pct"] == 0.5                      # old GD_* name still works
     monkeypatch.setenv("OTA_MAX_RISK_PCT", "0.75")
     assert rules.mandate()["max_risk_pct"] == 0.75                     # OTA_* wins
+
+
+def test_kill_file_blocks_paper_send(tmp_path, monkeypatch, capsys):
+    """KILL blocks new paper orders too, before any key or network use."""
+    import json
+    o = {"symbol": "AAPL", "side": "buy", "qty": 2, "entry": 300.0, "stop": 290.0, "target_1": 310.0, "target_2": 325.0, "target": 325.0}
+    (tmp_path / "AAPL-latest.order.json").write_text(json.dumps(
+        {"order": o, "final": "GO", "generated": "2026-12-12 00:31 UTC", "dry_run": False, "capital": 10_000, "max_position_pct": 20}))
+    monkeypatch.chdir(tmp_path)
+    (tmp_path / "KILL").write_text("stop")
+    monkeypatch.setattr(paper, "exposure", lambda *a, **k: (_ for _ in ()).throw(AssertionError("network used")))
+    assert paper.paper("AAPL", tmp_path, send=True) == 1
+    assert "kill switch" in capsys.readouterr().out

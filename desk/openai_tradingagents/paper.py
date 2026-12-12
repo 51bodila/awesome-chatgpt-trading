@@ -123,6 +123,12 @@ def paper(symbol, out_dir, send=False):
     if not send:
         print("Not sent (dry run). Add --send to post it to your Alpaca PAPER account.")
         return 0
+    from pathlib import Path as _P
+    from .rules import mandate as _mandate
+    kill = _mandate()["kill_switch_file"]
+    if any(p.exists() for p in {_P(__file__).resolve().parent.parent / kill, _P.cwd() / kill}):
+        print(f"refused: kill switch file '{kill}' exists: new paper orders blocked")
+        return 1
     key, sec = os.environ.get("ALPACA_KEY"), os.environ.get("ALPACA_SECRET")
     if not (key and sec):
         print("ALPACA_KEY / ALPACA_SECRET missing in .env (free paper account at alpaca.markets).")

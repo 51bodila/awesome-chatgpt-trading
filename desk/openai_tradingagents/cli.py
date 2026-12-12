@@ -106,7 +106,7 @@ def doctor():
     print("Live trading gate (off by default):")
     print(f"  OTA_ENABLE_LIVE=yes          {'yes' if enabled else 'no'}")
     print(f"  live keys                    {'set' if live_keys else '-'}")
-    print(f"  kill file {str(kill):18s} {'PRESENT: new orders blocked' if kill.exists() else 'absent'}")
+    print(f"  kill file {str(kill):18s} {'PRESENT: new orders blocked (paper and live)' if kill.exists() else 'absent'}")
     print(f"  max notional per order       {os.environ.get('OTA_LIVE_MAX_NOTIONAL', '1000')} USD")
     print(f"  status                       {'OPEN (still needs --live --send and a typed confirmation)' if enabled and live_keys and not kill.exists() else 'CLOSED'}")
     return 0
