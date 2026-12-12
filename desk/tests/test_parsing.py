@@ -21,7 +21,7 @@ def test_committee_reads_swarm_run_json(tmp_path, monkeypatch):
     (run / "tasks").mkdir(parents=True)
     monkeypatch.setenv("VIBE_TRADING_HOME", str(home))
     monkeypatch.setattr(stages, "_run", lambda name, cmd, env, dry_run, cwd=None: (
-        run.joinpath("run.json").write_text(json.dumps({"status": "completed", "final_report": "PM: buy small",
+        run.joinpath("run.json").write_text(json.dumps({"status": "completed", "user_vars": {"target": "AAPL"}, "final_report": "PM: buy small",
             "tasks": [{"agent_id": "bull_advocate", "summary": "bull case"}, {"agent_id": "bear_advocate", "summary": "bear case"}]}), encoding="utf-8"),
         {"stage": name, "status": "ok", "command": "x", "output": "", "stderr": ""})[1])
     r = stages.committee("AAPL")
@@ -35,7 +35,7 @@ def test_committee_429_is_reported(tmp_path, monkeypatch):
     monkeypatch.setenv("VIBE_TRADING_HOME", str(home))
 
     def fake_run(name, cmd, env, dry_run, cwd=None):
-        run.joinpath("run.json").write_text(json.dumps({"status": "failed", "final_report": None, "tasks": []}), encoding="utf-8")
+        run.joinpath("run.json").write_text(json.dumps({"status": "failed", "user_vars": {"target": "AAPL"}, "final_report": None, "tasks": []}), encoding="utf-8")
         run.joinpath("tasks", "t.json").write_text(json.dumps({"error": "OpenAIRateLimitError: Error code: 429"}), encoding="utf-8")
         return {"stage": name, "status": "exit 1", "command": "x", "output": "", "stderr": ""}
     monkeypatch.setattr(stages, "_run", fake_run)
@@ -85,3 +85,56 @@ def test_committee_ignores_parallel_run_for_other_symbol(tmp_path, monkeypatch):
     monkeypatch.setattr(stages.subprocess, "run", fake_run)
     r = stages.committee("AAPL")
     assert r["output"] == "AAPL committee"
+
+
+def test_successful_vibe_answer_with_429_in_numbers_stays_ok(monkeypatch):
+    class P:
+        returncode, stderr = 0, ""
+        stdout = "Status: SUCCESS\nElapsed: 40s\n\nSharpe 0.429, volatility 24.29%"
+
+    monkeypatch.setattr(stages.subprocess, "run", lambda *a, **k: P())
+    assert stages._run("Vibe-Trading", ["vibe-trading"], {}, dry_run=False)["status"] == "ok"
+
+
+def test_failed_run_with_rate_limit_is_quota(monkeypatch):
+    class P:
+        returncode, stdout, stderr = 1, "", "openai.RateLimitError: Error code: 429"
+
+    monkeypatch.setattr(stages.subprocess, "run", lambda *a, **k: P())
+    assert stages._run("Vibe-Trading", ["vibe-trading"], {}, dry_run=False)["status"] == "quota (429)"
+
+
+def test_summary_block_after_streamed_text_without_newline(tmp_path):
+    stdout = ("streamed answer draftStatus: SUCCESS\nElapsed: 12s\nRun ID: r9\nRun dir: " + str(tmp_path) +
+              "\nMetrics: return=0.05\n\nFinal answer here\n\nDashboard: http://localhost:8899/runs/r9\n")
+    ans, run_dir = stages._vibe_plain_answer(stdout)
+    assert run_dir == str(tmp_path)
+    assert ans == "Status: SUCCESS\nMetrics: return=0.05\n\nFinal answer here"
+
+
+def test_price_csv_goes_to_vibe_uploads(tmp_path, monkeypatch):
+    monkeypatch.setenv("VIBE_TRADING_HOME", str(tmp_path))
+    bars = [("2026-12-10", 1.0, 2.0, 0.5, 1.5, 100.0), ("2026-12-11", 1.5, 2.5, 1.0, 2.0, 200.0)]
+    note = stages.price_csv("AAPL", bars, "Yahoo Finance", dry_run=True)
+    assert "2 daily OHLCV bars for AAPL, 2026-12-10 to 2026-12-11" in note and not (tmp_path / "uploads").exists()
+    note = stages.price_csv("AAPL", bars, "Yahoo Finance")
+    files = list((tmp_path / "uploads").glob("desk-AAPL-*.csv"))
+    assert len(files) == 1 and str(files[0]) in note
+    assert files[0].read_text().splitlines() == ["date,open,high,low,close,volume", "2026-12-10,1.0,2.0,0.5,1.5,100.0",
+                                                 "2026-12-11,1.5,2.5,1.0,2.0,200.0"]
+
+
+def test_vibe_prompt_carries_the_csv_note(tmp_path, monkeypatch):
+    monkeypatch.setenv("VIBE_TRADING_HOME", str(tmp_path))
+    r = stages.vibe_trading("AAPL", dry_run=True, bars=[("2026-12-11", 1, 1, 1, 1, 1)], source="Yahoo Finance")
+    assert "PRICE DATA (use this first)" in r["command"] and "history_data" in r["command"]
+
+
+def test_usage_counts_only_the_stage_own_run(tmp_path, monkeypatch):
+    monkeypatch.setenv("VIBE_TRADING_HOME", str(tmp_path))
+    for name, n in (("mine", 10), ("other", 99)):
+        d = tmp_path / "runs" / name
+        d.mkdir(parents=True)
+        d.joinpath("llm_usage.json").write_text(json.dumps({"totals": {"input_tokens": n, "calls": 1}}))
+    assert stages.vibe_usage(0, run_dir=tmp_path / "runs" / "mine")["input_tokens"] == 10
+    assert stages.vibe_usage(0)["input_tokens"] == 109

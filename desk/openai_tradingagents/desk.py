@@ -129,6 +129,9 @@ def run(llm, sym, out_dir, capital=10_000, dry_run=False, only=None, deep=False,
         # dry run only: no network needed (CI, offline). Clearly fake prices, never used for a real verdict.
         print(f"Price data unreachable ({type(e).__name__}); dry run continues on synthetic bars.")
         bars = synthetic_bars()
+        synthetic = True
+    else:
+        synthetic = False
     m = data.metrics(bars)
     mtxt = data.fmt_metrics(m)
     todo = only or ["brain", "vibe", "committee"] + (["aihf"] if stages.has_aihf_data() else [])
@@ -144,7 +147,10 @@ def run(llm, sym, out_dir, capital=10_000, dry_run=False, only=None, deep=False,
     from concurrent.futures import ThreadPoolExecutor
     iters = env("VIBE_MAX_ITER_FAST", "4") if fast else None  # OTA_VIBE_MAX_ITER_FAST (old: GD_VIBE_MAX_ITER_FAST)
     with ThreadPoolExecutor(2) as ex:
-        f_vibe = ex.submit(stages.vibe_trading, sym, dry_run, deep, ptxt, iters) if "vibe" in todo else None
+        # Vibe gets the desk's own bars as a CSV (its own history download often stalls); never the synthetic ones
+        source = "Binance spot" if data.is_crypto(sym) else "Yahoo Finance"
+        f_vibe = ex.submit(stages.vibe_trading, sym, dry_run, deep, ptxt, iters,
+                           None if synthetic else bars, source) if "vibe" in todo else None
         f_com = ex.submit(stages.committee, sym, dry_run) if "committee" in todo and not fast else None
         vibe = f_vibe.result() if f_vibe else {"stage": "Vibe-Trading", "status": "not run", "output": "", "model": ""}
         com = f_com.result() if f_com else None

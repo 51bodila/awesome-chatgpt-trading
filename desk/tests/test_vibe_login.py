@@ -84,7 +84,7 @@ def test_committee_keeps_needs_login(tmp_path, monkeypatch):
         stderr = ""
 
     def fake_run(*a, **k):
-        (run_dir / "run.json").write_text(json.dumps({"status": "failed", "tasks": []}))
+        (run_dir / "run.json").write_text(json.dumps({"status": "failed", "user_vars": {"target": "AAPL"}, "tasks": []}))
         (run_dir / "tasks" / "t.json").write_text(json.dumps({"error": "401 OpenAI Codex is not logged in"}))
         return P()
 

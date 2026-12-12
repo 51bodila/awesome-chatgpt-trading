@@ -98,6 +98,8 @@ powershell -ExecutionPolicy Bypass -File .\install.ps1
 
 The installer works like pipx: each tool gets its own environment, because their dependencies clash. `.venv` holds openai-tradingagents and the OpenAI Agents SDK; `.tools/vibe` holds Vibe-Trading; `.tools/aihf` holds ai-hedge-fund only with `--with-hedge-fund` (Windows: `-WithHedgeFund`); TradingAgents comes from npm into `.tools/ta` (it needs Node.js 20 or newer and has no Windows build; on Windows, and wherever it is missing, the strategist answers the same question directly and the report says so). openai-tradingagents runs each tool by full path. The installer copies `.env.example` to `.env`.
 
+The commands below are written short. Either activate the venv first (`source .venv/bin/activate`; in Windows PowerShell `Set-ExecutionPolicy -Scope Process Bypass` and then `.venv\Scripts\Activate.ps1`), or put `.venv/bin/` (Windows: `.venv\Scripts\`) in front of `openai-tradingagents`.
+
 Check the setup:
 
 ```

@@ -115,7 +115,7 @@ def doctor():
 
 
 def vibe_login():
-    """Vibe-Trading's ChatGPT login, saved where the desk looks for it (<desk>/.vibe-home)."""
+    """Vibe-Trading's ChatGPT login, saved in Vibe's own home (the same one the desk runs Vibe in)."""
     from .certs import env as ca_env
     from .stages import vibe_exe, vibe_home, vibe_login_ok
     print(f"Vibe-Trading ChatGPT login (saved in {vibe_home()}, the same place Vibe-Trading itself uses).")

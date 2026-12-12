@@ -36,7 +36,7 @@ def _patch(mp, seen):
     mp.setenv("OTA_MAX_DATA_AGE_DAYS", "100000")   # fake bars are dated January
     mp.setattr(data, "daily_bars", lambda s, days=400: bars)
 
-    def vibe(sym, dry_run=False, deep=False, plan="", iters=None):
+    def vibe(sym, dry_run=False, deep=False, plan="", iters=None, bars=None, source=None):
         seen["vibe_plan"] = plan
         return {"stage": "vibe_trading", "status": "ok", "model": "m", "command": "c", "output": "vibe_trading says hi", "stderr": ""}
     mp.setattr(stages, "vibe_trading", vibe)

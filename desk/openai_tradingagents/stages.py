@@ -9,6 +9,7 @@ Flags checked against vibe-trading-ai 0.1.20 --help and tradingagents 1.0.2 --he
 """
 import json
 import os
+import re
 import shutil
 import subprocess
 from datetime import date, timedelta
@@ -73,10 +74,11 @@ def _run(name, cmd, env_extra, dry_run, cwd=None):
         return {"stage": name, "status": f"timed out after {TIMEOUT}s", "command": shown, "output": "", "stderr": ""}
     status = "ok" if p.returncode == 0 else f"exit {p.returncode}"
     err = p.stderr[-3000:]
-    if needs_login(p.stdout + p.stderr):
+    # judge errors only on a failed run: a successful Vibe answer is free text and can contain "429" (a Sharpe of 0.429)
+    if p.returncode != 0 and needs_login(p.stdout + p.stderr):
         status = "needs login"
         err = LOGIN_HINT + "\n" + err
-    elif "429" in (p.stdout + p.stderr):
+    elif p.returncode != 0 and is_quota(p.stdout + p.stderr):
         status = "quota (429)"
         err = (f"{env_extra.get('LANGCHAIN_MODEL_NAME', 'this model')}: OpenAI returned 429 (rate limit or no credit). "
                "Check usage limits and billing at platform.openai.com.\n") + err
@@ -132,6 +134,13 @@ def needs_login(text):
     return any(e in text for e in LOGIN_ERRORS)
 
 
+QUOTA_ERRORS = ("Error code: 429", "RateLimitError", "insufficient_quota", "429 Too Many Requests", "status_code=429", "HTTP 429")
+
+
+def is_quota(text):
+    return any(e in text for e in QUOTA_ERRORS)
+
+
 TRACE_READER = (
     "import json,sys\n"
     "from src.agent.trace import TraceWriter\n"
@@ -161,21 +170,28 @@ def _metrics(run_dir):
     return ""
 
 
+_SUMMARY = re.compile(r"Status: [A-Z_]+\r?\nElapsed: ")
+_TIPS = ("Dashboard:", "Tip:", "vibe-trading --show", "vibe-trading --continue", "Continue:", "Show:")
+
+
 def _vibe_plain_answer(stdout):
     """`vibe-trading --no-rich -p` ends with a summary block, then the answer:
     Status: SUCCESS / Elapsed: ... / Run ID: ... / Run dir: ... / Metrics: return=..., sharpe=... / (blank) / answer.
-    Returns (answer with metrics, run_dir) or ("", None) if there is no such block."""
-    lines = stdout.splitlines()
-    starts = [i for i, l in enumerate(lines[:-1]) if l.startswith("Status: ") and lines[i + 1].startswith("Elapsed: ")]
-    if not starts:
+    Streamed text is printed without a final newline, so the block can start mid-line. Returns (answer, run_dir)."""
+    found = list(_SUMMARY.finditer(stdout))
+    if not found:
         return "", None
-    i, head, run_dir = starts[-1], [], None
+    lines = stdout[found[-1].start():].splitlines()
+    i, head, run_dir = 0, [], None
     while i < len(lines) and lines[i].strip():
         head.append(lines[i])
         if lines[i].startswith("Run dir: "):
             run_dir = lines[i][len("Run dir: "):].strip()
         i += 1
-    body = "\n".join(lines[i:]).strip()
+    body = lines[i:]
+    while body and (not body[-1].strip() or body[-1].strip().startswith(_TIPS)):
+        body.pop()
+    body = "\n".join(body).strip()
     summary = "\n".join(l for l in head if l.startswith(("Status: ", "Metrics: ", "Reason: ", "Review: ")))
     return (summary + ("\n\n" + body if body else "") + _metrics(run_dir)).strip(), run_dir
 
@@ -210,35 +226,76 @@ def _vibe_answer(stdout, since):
     return ""
 
 
-def vibe_usage(since):
-    """Tokens Vibe-Trading reported for runs started after `since` (its own llm_usage.json)."""
+def vibe_usage(since=0, run_dir=None, swarm_run=None):
+    """Tokens Vibe-Trading reported. With run_dir or swarm_run (a run.json path) only that run is counted, so the Vibe
+    stage, the committee running beside it, and the user's own Vibe-Trading activity never count each other."""
     tot = {"input_tokens": 0, "output_tokens": 0, "cache_read_tokens": 0, "calls": 0}
-    for f in (vibe_home() / "runs").glob("*/llm_usage.json"):
-        if f.stat().st_mtime >= since:
+    if run_dir or swarm_run:
+        runs = [Path(run_dir) / "llm_usage.json"] if run_dir else []
+        swarms = [Path(swarm_run)] if swarm_run else []
+    else:
+        runs = [f for f in (vibe_home() / "runs").glob("*/llm_usage.json") if f.stat().st_mtime >= since]
+        swarms = [f for f in (vibe_home() / "swarm" / "runs").glob("*/run.json") if f.stat().st_mtime >= since]
+    for f in runs:
+        try:
             t = json.loads(f.read_text(encoding="utf-8")).get("totals", {})
-            for k in tot:
-                tot[k] += int(t.get(k, 0) or 0)
-    for f in (vibe_home() / "swarm" / "runs").glob("*/run.json"):
-        if f.stat().st_mtime >= since:
+        except (OSError, ValueError):
+            continue
+        for k in tot:
+            tot[k] += int(t.get(k, 0) or 0)
+    for f in swarms:
+        try:
             r = json.loads(f.read_text(encoding="utf-8"))
-            tot["input_tokens"] += int(r.get("total_input_tokens") or 0)
-            tot["output_tokens"] += int(r.get("total_output_tokens") or 0)
+        except (OSError, ValueError):
+            continue
+        tot["input_tokens"] += int(r.get("total_input_tokens") or 0)
+        tot["output_tokens"] += int(r.get("total_output_tokens") or 0)
     return tot
 
 
-def vibe_trading(sym, dry_run=False, deep=False, plan="(no plan: test a 20/50 SMA crossover)", iters=None):
+PRICE_NOTE = ("PRICE DATA (use this first): {n} daily OHLCV bars for {sym}, {first} to {last}, source {source}, "
+              "downloaded by the desk, are in the CSV file {path} (columns date,open,high,low,close,volume). Load this "
+              "file with pandas for every price-based number, every backtest and every walk-forward window. Do not start "
+              "history_data jobs, broker or connector calls, or other price downloads. Use other tools only for "
+              "fundamentals and news. If the file lacks something a strategy needs (for example perpetual funding), say "
+              "so and test what the file supports. ")
+
+
+def price_csv(sym, bars, source, dry_run=False):
+    """Write the desk's bars into Vibe's uploads folder (a folder Vibe's tools may read). Returns the prompt note."""
+    from datetime import datetime as _dt
+    up = vibe_home() / "uploads"
+    path = up / f"desk-{sym}-{_dt.now().strftime('%Y%m%d-%H%M%S')}.csv"
+    if not dry_run:
+        up.mkdir(parents=True, exist_ok=True)
+        for old in up.glob("desk-*.csv"):  # keep the folder small: drop the desk's own files older than 7 days
+            try:
+                if old.stat().st_mtime < __import__("time").time() - 7 * 86400:
+                    old.unlink()
+            except OSError:
+                pass
+        path.write_text("date,open,high,low,close,volume\n" + "".join(",".join(map(str, b)) + "\n" for b in bars),
+                        encoding="utf-8")
+    return PRICE_NOTE.format(n=len(bars), sym=sym, first=bars[0][0], last=bars[-1][0], source=source, path=path)
+
+
+def vibe_trading(sym, dry_run=False, deep=False, plan="(no plan: test a 20/50 SMA crossover)", iters=None,
+                 bars=None, source="Yahoo Finance"):
     import time
     since = time.time() - 1
     iters = str(iters or os.environ.get("OTA_VIBE_MAX_ITER", "40" if deep else "20"))
     prompt = (VIBE_PROMPT if deep else VIBE_PROMPT_FAST).format(sym=sym, plan=plan)
+    if bars:
+        prompt = price_csv(sym, bars, source, dry_run) + prompt
     # plain text, not --json: in --json mode Vibe prints only {status, run_id, run_dir, reason} and drops the answer
     cmd = [vibe_exe(), "--no-rich", "-p", prompt, "--max-iter", iters]
     env, model = vibe_env("collector")
     r = _run("Vibe-Trading", cmd, env, dry_run)
     r["model"] = model
     if not dry_run:
+        _, run_dir = _vibe_plain_answer(r["output"])
         r["output"] = (_vibe_answer(r["output"], since) or r["output"])[-KEEP:]
-        r["usage"] = vibe_usage(since)
+        r["usage"] = vibe_usage(since, run_dir=run_dir) if run_dir else vibe_usage(since)
     return r
 
 
@@ -254,7 +311,7 @@ def _committee_runs(sym, since):
             target = (json.loads(f.read_text(encoding="utf-8")).get("user_vars") or {}).get("target")
         except (OSError, ValueError, AttributeError):
             continue
-        if target in (None, sym):
+        if str(target or "").upper() == sym.upper():
             out.append(f)
     return sorted(out, key=lambda f: f.stat().st_mtime)
 
@@ -277,14 +334,14 @@ def committee(sym, dry_run=False):
                 r["output"] = (str(run.get("final_report") or "") + "\n\n" + "\n\n".join(summaries)).strip()[-KEEP:]
             if run.get("status") == "failed":
                 errs = [json.loads(t.read_text(encoding="utf-8")).get("error") or "" for t in (runs[-1].parent / "tasks").glob("*.json")]
-                msg = next((e for e in errs if "429" in e), next((e for e in errs if e), ""))
+                msg = next((e for e in errs if is_quota(e)), next((e for e in errs if e), ""))
                 if r["status"] == "needs login" or needs_login(msg):
                     r["status"], r["stderr"] = "needs login", LOGIN_HINT + "\n" + msg[:600]
                 else:
-                    r["status"] = "quota (429)" if "429" in msg else "failed"
+                    r["status"] = "quota (429)" if is_quota(msg) else "failed"
                     r["stderr"] = ((f"{model}: OpenAI returned 429 (rate limit or no credit). "
-                                    "Check usage limits and billing at platform.openai.com.\n") if "429" in msg else "") + msg[:600]
-        r["usage"] = vibe_usage(since)
+                                    "Check usage limits and billing at platform.openai.com.\n") if is_quota(msg) else "") + msg[:600]
+        r["usage"] = vibe_usage(swarm_run=runs[-1]) if runs else vibe_usage(swarm_run=None, run_dir=None, since=since)
     return r
 
 
