@@ -6,7 +6,7 @@
 
 # Awesome ChatGPT Trading
 
-**A free course and toolkit to learn quant trading and build your own AI trading desk with ChatGPT, Codex and GPT-6.3 Astra.**
+**Two paths in one repo: learn quant trading from zero, or trade now with a team of trading agents and GPT-6.3 Astra as the brain. Works with ChatGPT and Codex.**
 
 [![Follow @51bodila](https://img.shields.io/badge/Follow-@51bodila-000000?style=for-the-badge&logo=x&logoColor=white)](https://x.com/intent/follow?screen_name=51bodila)
 [![Star](https://img.shields.io/github/stars/51bodila/awesome-chatgpt-trading?style=for-the-badge&label=Star&logo=github&color=10A37F)](https://github.com/51bodila/awesome-chatgpt-trading/stargazers)
@@ -32,33 +32,14 @@
 
 ---
 
-## Run the trading agents
+## Pick one: learn trading, or trade now
 
-The [desk](desk/README.md) is a runnable team of trading agents. GPT-6.3 Astra writes the trade idea, Vibe-Trading backtests it, a committee argues bull against bear, and an Astra judge sets GO, GO SMALLER or NO-GO with entry, stop, two targets and size. Hard risk rules and 19 Jane Street-inspired rules in plain Python can only cut a trade, never loosen it.
-
-```bash
-git clone https://github.com/51bodila/awesome-chatgpt-trading.git
-cd awesome-chatgpt-trading/desk
-./install.sh                              # Windows: .\install.ps1
-source .venv/bin/activate                 # Windows: .venv\Scripts\activate
-openai-tradingagents AAPL --dry-run       # shows every step, calls nothing
-```
-
-It runs with an `OPENAI_API_KEY` (GPT-6.3 Astra through the API) or with no key on your ChatGPT plan through `codex login` (Codex falls back to gpt-6.2-sol there, and the report names the model that ran). Or open the repo in Codex and say "Run the desk on AAPL". Research and paper trading by default; live trading is off until you enable it, behind every gate in [desk/LIVE.md](desk/LIVE.md). Full guide: [desk/README.md](desk/README.md). Not financial advice.
-
-The course below teaches the ideas behind it.
-
----
-
-## 🚦 Start here: pick one
-
-| | Path | What you do | Go |
+| | Path | What you get | Start |
 |---|---|---|---|
-| **A** | 💬 **Learn in ChatGPT** | No install. Follow the learning map, press an **Ask ChatGPT** button on any page and learn with a patient tutor. | [Learning map](learning-map/README.md) · [30-day plan](learning-map/30-day-plan.md) |
-| **B** | 🧑‍💻 **Build in Codex** | Clone the repo and run `codex` in the folder. Codex reads [AGENTS.md](AGENTS.md) and becomes your quant tutor and research assistant, with five built-in skills: `learn`, `explain`, `backtest`, `quiz`, `critique`. | [ChatGPT & Codex for trading](chatgpt/README.md) · [Setup](chatgpt/getting-started.md) |
-| **C** | 🏦 **One prompt, one AI hedge fund (paper trading)** | One prompt sets up a team of AI agents that runs a hedge fund on **paper only**. No real money. | [AI hedge fund](hedge-fund/README.md) |
+| **A** | **Learn quant trading from zero** | The course: a learning map, a 30-day plan, 44 strategies, 13 runnable backtests and 100 ChatGPT prompts. ChatGPT or Codex is your tutor, coder and risk manager. | [Learning map](learning-map/README.md) · [30-day plan](learning-map/30-day-plan.md) |
+| **B** | **Trade now with trading agents** | The [desk](desk/README.md): GPT-6.3 Astra as the brain on top of three proven open-source trading repos (Vibe-Trading, TradingAgents, ai-hedge-fund). You get GO, GO SMALLER or NO-GO with entry, stop, two targets and size, then paper orders on Alpaca. Live trading stays off until you switch it on. | [Desk guide](desk/README.md) · [Live trading](desk/LIVE.md) |
 
-**B in 30 seconds:**
+**Not sure? Let the repo ask you.** Open it in Codex:
 
 ```bash
 git clone https://github.com/51bodila/awesome-chatgpt-trading.git
@@ -66,9 +47,36 @@ cd awesome-chatgpt-trading
 codex
 ```
 
-Then ask for what you want ("teach me from zero", "backtest this idea", "quiz me on risk"), or type `$` to mention a skill, for example `$backtest`. Run `/skills` to see them all. The full list is in [chatgpt/README.md](chatgpt/README.md).
+Say hi. Codex reads [AGENTS.md](AGENTS.md) and first asks whether you want to learn trading (A) or trade now with the agents (B), then sets up the path you pick. In plain ChatGPT, paste this:
 
-**C in one picture:**
+```text
+Open github.com/51bodila/awesome-chatgpt-trading and read its README and AGENTS.md. Ask me one question first: do I want to learn quant trading from zero, or trade now with the repo's trading agents? Then guide me step by step through the path I pick.
+```
+
+### B. Trade now: the desk in 4 commands
+
+GPT-6.3 Astra writes the trade idea, Vibe-Trading backtests it, a committee argues bull against bear, and an Astra judge sets GO, GO SMALLER or NO-GO with entry, stop, two targets and size. Hard risk rules and 19 Jane Street-inspired rules in plain Python can only cut a trade, never loosen it.
+
+```bash
+cd awesome-chatgpt-trading/desk
+./install.sh                              # Windows: .\install.ps1
+source .venv/bin/activate                 # Windows: .venv\Scripts\activate
+openai-tradingagents AAPL --dry-run       # shows every step, calls nothing
+```
+
+It runs with an `OPENAI_API_KEY` (GPT-6.3 Astra through the API) or with no key on your ChatGPT plan through `codex login` (Codex falls back to gpt-6.2-sol there, and the report names the model that ran). In Codex you can just say "Run the desk on AAPL". Research and paper trading by default; live trading is off until you enable it, behind every gate in [desk/LIVE.md](desk/LIVE.md). Not financial advice.
+
+### A. Learn: three ways in
+
+| | Way | What you do | Go |
+|---|---|---|---|
+| **1** | 💬 **Learn in ChatGPT** | No install. Follow the learning map, press an **Ask ChatGPT** button on any page and learn with a patient tutor. | [Learning map](learning-map/README.md) · [30-day plan](learning-map/30-day-plan.md) |
+| **2** | 🧑‍💻 **Build in Codex** | Clone the repo and run `codex` in the folder. Codex reads [AGENTS.md](AGENTS.md) and becomes your quant tutor and research assistant, with built-in skills: `learn`, `explain`, `backtest`, `quiz`, `critique` and `desk`. | [ChatGPT & Codex for trading](chatgpt/README.md) · [Setup](chatgpt/getting-started.md) |
+| **3** | 🏦 **One prompt, one AI hedge fund (paper trading)** | One prompt sets up a team of AI agents that runs a hedge fund on **paper only**. No real money. | [AI hedge fund](hedge-fund/README.md) |
+
+**In Codex:** ask for what you want ("teach me from zero", "backtest this idea", "quiz me on risk"), or type `$` to mention a skill, for example `$backtest`. Run `/skills` to see them all. The full list is in [chatgpt/README.md](chatgpt/README.md).
+
+**The AI hedge fund in one picture:**
 
 <a href="hedge-fund/README.md"><img alt="One prompt, one AI hedge fund (paper trading) with GPT-6.3 Astra" src="assets/astra-hedge-fund-card.png" width="100%"></a>
 
