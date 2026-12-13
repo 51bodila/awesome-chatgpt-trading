@@ -115,6 +115,38 @@ def test_memorization_guard():
     assert status(run(verdict(oos_end=None), backtest="test ends 2026-06-30")[1], "memory") == "pass"
 
 
+def test_report_timestamp_does_not_extend_a_known_test_period():
+    text = "Out-of-sample test ends 2025-12-31.\nReport generated on 2026-11-25."
+    _, results, factor, _ = run(verdict(oos_end="2025-12-31"), backtest=text)
+    assert status(results, "memory") == "cut" and factor == 0.5
+
+
+def test_dated_news_in_the_collector_output_does_not_extend_the_backtest():
+    text = "Test ends 2025-12-31.\nNews 2026-11-25: Company publishes annual report."
+    _, results, _, _ = run(verdict(oos_end="2025-12-31"), backtest=text)
+    assert status(results, "memory") == "cut"
+
+
+def test_report_timestamp_is_not_a_test_period():
+    _, results, _, _ = run(verdict(oos_end=None), backtest="Report generated on 2026-11-25.")
+    assert status(results, "memory") == "cut"
+
+
+def test_text_fallback_only_counts_a_test_end_date():
+    text = "Out-of-sample test ends 2025-12-31.\nReport generated on 2026-11-25."
+    assert status(run(verdict(oos_end=None), backtest=text)[1], "memory") == "cut"
+    assert status(run(verdict(oos_end=None), backtest="Out-of-sample test ends 2026-10-30.")[1], "memory") == "pass"
+
+
+def test_text_fallback_recognizes_the_walk_forward_report():
+    assert status(run(verdict(oos_end=None), backtest=BACKTEST)[1], "memory") == "pass"
+
+
+def test_text_fallback_recognizes_the_collector_label():
+    text = "Last out-of-sample date: 2026-10-30"
+    assert status(run(verdict(oos_end=None), backtest=text)[1], "memory") == "pass"
+
+
 def test_edges_decay():
     assert status(run(verdict(backtest_recent_return=0.03, backtest_older_return=0.10))[1], "decay") == "cut"
     assert status(run(verdict(backtest_recent_return=-0.01, backtest_older_return=-0.05))[1], "decay") == "cut"
