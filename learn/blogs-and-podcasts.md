@@ -14,6 +14,7 @@
 | [AQR Insights](https://www.aqr.com/Insights) | Research on factors, trend following and risk premia from a large quant manager |
 | [Man Group Insights](https://www.man.com/insights) | Research from one of the largest systematic managers |
 | [Jane Street tech blog](https://blog.janestreet.com/) | Engineering at a top trading firm |
+| [OpenAI: using GPT-6.3 Astra](https://developers.openai.com/api/docs/guides/latest-model) | OpenAI's own prompting rules for its newest model: pushback, blockers, progress updates |
 | [Hudson River Trading blog](https://www.hudsonrivertrading.com/hrtbeat/) | HFT engineering and research culture |
 | [Allocate Smartly](https://allocatesmartly.com/) | Replications of tactical asset-allocation strategies |
 
