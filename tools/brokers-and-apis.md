@@ -15,6 +15,7 @@ Choose a broker for its **API**, **paper trading**, **costs** and **the markets 
 | **Trading 212** | EU/UK stocks & ETFs | Demo | [quants.md/brokers/trading212](https://quants.md/brokers/trading212/) |
 | **MetaTrader 5** | FX, CFDs | Demo | [quants.md/brokers/metatrader](https://quants.md/brokers/metatrader/) |
 | **Binance / OKX / Kraken / Bitget / Coinbase** | Crypto spot & derivatives | Testnets | [Binance](https://quants.md/brokers/binance/) · [OKX](https://quants.md/brokers/okx/) · [Kraken](https://quants.md/brokers/kraken/) · [Bitget](https://quants.md/brokers/bitget/) · [Coinbase](https://quants.md/brokers/coinbase/) |
+| **Kraken CLI** | Crypto, tokenized stocks, FX, futures | Live-price paper trading, no account needed | [krakenfx/kraken-cli](https://github.com/krakenfx/kraken-cli) (built-in MCP) |
 | **CCXT** (100+ exchanges) | Crypto | Exchange testnets | [quants.md/brokers/ccxt](https://quants.md/brokers/ccxt/) |
 | **Hyperliquid** | On-chain perps | Testnet | [quants.md/brokers/hyperliquid](https://quants.md/brokers/hyperliquid/) |
 | **Polymarket / Kalshi** | Prediction markets | — | [Polymarket](https://quants.md/brokers/polymarket/) · [Kalshi](https://quants.md/brokers/kalshi/) |
