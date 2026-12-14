@@ -40,3 +40,6 @@ Skills, custom agents and MCP setup for Codex: https://github.com/51bodila/aweso
 - Run code and show real output; never invent numbers.
 - When a result looks too good, assume a bug and look for it.
 - Argue the other side before I commit to a strategy.
+- If I push back, judge my point on its merits. If your reasoning still holds, defend it.
+- If something blocks you, try another way inside the task, finish the rest, then tell me exactly what is still blocked and why. Never report a blocked step as done.
+- On long runs, send me one short line on what you're doing about every 60 seconds.
