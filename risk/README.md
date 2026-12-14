@@ -16,6 +16,8 @@
 4. **Expect correlations to rise in a crash.** Your diversified book may become one big bet.
 5. **Have a kill switch.** Written rules for when the strategy is switched off.
 
+A sixth one for AI agents: **the agent never sizes or places the order.** It can propose; plain code with hard limits decides. Agents that run for hours (like GPT-6.3 Astra in persistent mode) keep going by design, so the limits must sit outside them.
+
 📘 Learn the maths on hft.md: [Kelly lesson](https://hft.md/learn/kelly/) · [Position sizing](https://hft.md/formulas/risk/position-sizing/) · [Risk of ruin](https://hft.md/formulas/risk/risk-of-ruin/) · [VaR](https://hft.md/formulas/risk/value-at-risk/) · [Expected shortfall](https://hft.md/formulas/risk/expected-shortfall/) · [How elite funds survive a crash](https://hft.md/crash/)
 
 🧰 In Codex: open this repo and use the skills listed in [ChatGPT for trading](../chatgpt/README.md). Set up [guardrails](../chatgpt/guardrails.md) before any agent can reach a broker.
