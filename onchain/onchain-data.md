@@ -29,6 +29,7 @@ Blockchains are public databases: every transfer, swap and liquidation is record
 - Cross-chain analytics: [Bitquery MCP](https://quants.md/mcps/bitquery-mcp/)
 - Perp history: [0xArchive MCP](https://quants.md/mcps/0xarchive-mcp/)
 - Raw contract state: [onchain-mcp](https://quants.md/mcps/onchain-mcp/)
+- Multi-chain RPC, 37-DEX Solana LP yields & verifiable EV arena: [Holosol MCP](https://holosol.xyz/mcp) & [FTL MCP](https://ftl.holosol.xyz/mcp) (free trial + pay-per-call x402 USDC, zero API keys; live EV scoreboard at [holosol.xyz/api/x402/arena](https://holosol.xyz/api/x402/arena))
 - Whale & smart-money trackers, crypto included: [hft.md/insider](https://hft.md/insider/)
 
 More in [data sources](../tools/data-sources.md#crypto--on-chain).
