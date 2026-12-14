@@ -90,8 +90,14 @@ def committee_view(text):
     return d, bear_words >= 15
 
 
-def latest_date(text):
-    ds = re.findall(r"\b(20\d\d-\d\d-\d\d)\b", text or "")
+def latest_test_end(text):
+    """Accept explicitly labelled end dates only. Report timestamps are unrelated."""
+    ds = re.findall(
+        r"(?:\b(?:out[ -]of[ -]sample|oos)(?: test)?[ _-]+end(?:s| date)?"
+        r"|\blast out[ -]of[ -]sample date|^[ \t]*test ends?)"
+        r"(?: on)?[ \t:=-]+(20\d\d-\d\d-\d\d)\b",
+        text or "", re.IGNORECASE | re.MULTILINE,
+    )
     out = []
     for d in ds:
         try:
@@ -272,8 +278,7 @@ def check(v, calc, m, capital, symbol="", today=None, committee_text=None, plan_
         oos = date.fromisoformat(str(v.get("oos_end"))[:10])
     except ValueError:
         pass
-    seen = latest_date(backtest_text)
-    last_oos = max([d for d in (oos, seen) if d], default=None)
+    last_oos = oos if oos is not None else latest_test_end(backtest_text)
     if last_oos and last_oos > cutoff:
         res("memory", "pass", f"out-of-sample data runs to {last_oos}, after the model cutoff {cutoff}")
     else:
