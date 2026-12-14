@@ -13,6 +13,8 @@
 4. **How it fails**: the part most people skip.
 5. **Ask ChatGPT**: one click to get it explained, coded or attacked.
 
+Testing many variants of one page? Count them. The more you try, the higher the bar a winner must clear: see [the 1,000-idea trap](../backtesting/pitfalls.md#the-1000-idea-trap).
+
 ## Families at a glance
 
 | Family | What you're paid for | Examples |
