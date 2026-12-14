@@ -12,4 +12,6 @@ Idea: the one-sentence idea the user gave with this skill (for example `$backtes
 5. Show the results table and interpret it: net vs gross, hold-out vs full, t-stat, drawdown, turnover.
 6. Go through the checklist and list anything that fails. Suggest the next 3 robustness tests.
 
+7. Append one line to `research/trials.csv` for every variant you ran (name, date, parameters, t-stat, verdict), including the ones that failed. The more variants tried, the higher the t-stat a winner needs: see the 1,000-idea trap in `backtesting/pitfalls.md`.
+
 Never use future data. Execute on the next bar. Always include costs.
