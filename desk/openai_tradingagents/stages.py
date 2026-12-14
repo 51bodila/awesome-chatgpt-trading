@@ -41,8 +41,9 @@ def _effort(role):
 
 
 # Vibe-Trading reads its provider from env (vibe-trading provider list). Codex mode is ChatGPT OAuth: run
-# `openai-tradingagents vibe-login` once (Vibe-Trading's own login, not the Codex CLI one). Astra is refused on a
-# ChatGPT account, so codex mode uses OTA_CODEX_FALLBACK (default gpt-6.2-sol).
+# `openai-tradingagents vibe-login` once (Vibe-Trading's own login, not the Codex CLI one). Vibe-Trading's ChatGPT
+# provider stays on OTA_CODEX_FALLBACK (default gpt-6.2-sol) for Astra roles; set OTA_VIBE_ASTRA=1 to try
+# gpt-6.3-astra there too (the Codex CLI runs Astra on a ChatGPT login from version 0.177.1).
 CODEX_FALLBACK = os.environ.get("OTA_CODEX_FALLBACK", "gpt-6.2-sol")
 
 
@@ -50,7 +51,8 @@ def vibe_env(role):
     """Env for one Vibe-Trading call: provider, model and reasoning effort for this role. Returns (env, model)."""
     env = {"VIBE_TRADING_HOME": str(vibe_home()), "LANGCHAIN_REASONING_EFFORT": _effort(role)}
     if _backend() == "codex":
-        model = CODEX_FALLBACK if model_for(role).startswith("gpt-6.3-astra") else model_for(role)
+        astra_ok = os.environ.get("OTA_VIBE_ASTRA", "").strip().lower() in ("1", "yes", "true")
+        model = CODEX_FALLBACK if model_for(role).startswith("gpt-6.3-astra") and not astra_ok else model_for(role)
         env.update({"LANGCHAIN_PROVIDER": "openai-codex", "LANGCHAIN_MODEL_NAME": f"openai-codex/{model}",
                     "OPENAI_CODEX_BASE_URL": os.environ.get("OPENAI_CODEX_BASE_URL", "https://chatgpt.com/backend-api/codex/responses")})
         return env, model
@@ -60,12 +62,21 @@ def vibe_env(role):
     return env, model
 
 
+# Broker keys never reach the research agents: only paper.py and live.py place orders, and they read the keys themselves.
+BROKER_KEY_PREFIXES = ("ALPACA_", "APCA_")
+
+
+def agent_env():
+    """os.environ without broker keys, for the TradingAgents and Vibe-Trading subprocesses."""
+    return {k: v for k, v in os.environ.items() if not k.upper().startswith(BROKER_KEY_PREFIXES)}
+
+
 def _run(name, cmd, env_extra, dry_run, cwd=None):
     shown = " ".join(f'"{c}"' if " " in c else c for c in cmd)
     if dry_run:
         return {"stage": name, "status": "dry-run", "command": shown, "output": "", "stderr": ""}
     from .certs import env as ca_env
-    env = {**os.environ, **ca_env(), **env_extra}
+    env = {**agent_env(), **ca_env(), **env_extra}
     try:
         p = subprocess.run(cmd, env=env, cwd=cwd, capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=TIMEOUT)
     except FileNotFoundError:

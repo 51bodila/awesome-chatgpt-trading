@@ -60,7 +60,7 @@ def mandate():
         "unpaid_risk_cut": f("UNPAID_RISK_CUT", 0.5),   # size factor when the judge lists unpaid risks
         "max_edge_sentences": f("MAX_EDGE_SENTENCES", 5.0),
         "half_cut": f("HALF_CUT", 0.5),                 # size factor for the 'half size' laws
-        "model_cutoff": env("JS_MODEL_CUTOFF", "2026-01-01"),
+        "model_cutoff": env("JS_MODEL_CUTOFF", "2026-05-18"),  # GPT-6.3 Astra's knowledge cutoff
         "decay_ratio": f("DECAY_RATIO", 0.5),           # recent half must earn >= this share of the older half
         "min_resolved": f("MIN_RESOLVED", 20.0),        # resolved calls before the judge's p is corrected
         "cooloff_losses": f("COOLOFF_LOSSES", 3.0),

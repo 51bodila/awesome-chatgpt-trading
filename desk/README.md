@@ -26,7 +26,7 @@ After the judge, hard risk rules and 19 rules inspired by Jane Street's public m
 | Path | Needs | Runs GPT-6.3 Astra? |
 |---|---|---|
 | API | `OPENAI_API_KEY` | yes |
-| Codex | ChatGPT login (`codex login`) and `codex` on your PATH | no: falls back to `gpt-6.2-sol`; the report names the model that ran |
+| Codex | ChatGPT login (`codex login`) and `codex` on your PATH | yes with Codex CLI 0.177.1+; an older CLI falls back to `gpt-6.2-sol` and the report names the model that ran |
 | ai-hedge-fund | `FINANCIAL_DATASETS_API_KEY` | optional stage |
 | Paper orders | Alpaca paper keys (`ALPACA_KEY`, `ALPACA_SECRET`) | not a model step |
 | Live orders | off by default, see [LIVE.md](LIVE.md) | not a model step |
@@ -125,7 +125,7 @@ openai-tradingagents vibe-login        # Vibe-Trading's own ChatGPT login, once 
 openai-tradingagents AAPL --backend codex
 ```
 
-With no `OPENAI_API_KEY` set, the desk runs every model call through `codex exec` on your ChatGPT login, and usage counts against your plan's limits instead of a token bill. Be aware of one limit: with a ChatGPT login, Codex does not offer `gpt-6.3-astra` yet. When Codex refuses it, the desk falls back to `gpt-6.2-sol` (change it with `OTA_CODEX_FALLBACK`), and the report says which model really ran for each role. If you want Astra as the brain and the judge, use way A.
+With no `OPENAI_API_KEY` set, the desk runs every model call through `codex exec` on your ChatGPT login, and usage counts against your plan's limits instead of a token bill. Codex CLI 0.177.1 or newer runs `gpt-6.3-astra` on a ChatGPT login (`npm install -g @openai/codex@latest`; `openai-tradingagents doctor` tells you when yours is too old). An older CLI refuses it: then the desk falls back to `gpt-6.2-sol` (change it with `OTA_CODEX_FALLBACK`), and the report says which model really ran for each role. Vibe-Trading's own ChatGPT login stays on the fallback model for Astra roles unless you set `OTA_VIBE_ASTRA=1`.
 
 `--backend auto` (the default) picks the API when `OPENAI_API_KEY` is set, otherwise Codex when `codex` is on your PATH, otherwise it stops with a message that says what to set up. Force one with `--backend api` or `--backend codex`.
 
@@ -214,7 +214,7 @@ Jane Street publishes no trading rulebook. The rules below come from its public 
 | 10 | Never pay above value | Jane Street guide (expected value above); idea from RasmusCodes/figgie-bot | NO-GO if a long's entry is above p x Target 1 + (1 - p) x stop (mirror for shorts) |
 | 11 | Size by edge | standard sizing math (Kelly/Thorp) | quarter Kelly; if it allows less than the 1% rule, the size is cut; Kelly <= 0 is NO-GO |
 | 12 | Take only paid risks | paraphrased from Lebron: take only the risks you are paid for and hedge the rest | any unpaid risk the judge lists (earnings, macro, unlock) halves the size |
-| 13 | The model may remember the test period | Jane Street blog, [Mitigating memorization in LLMs](https://blog.janestreet.com/mitigating-memorization-in-llms/): "A model may perform well on a historical benchmark by consulting its memorized knowledge of past outcomes" | half size unless out-of-sample data runs past the model cutoff date set in `.env` (default 2026-01-01) |
+| 13 | The model may remember the test period | Jane Street blog, [Mitigating memorization in LLMs](https://blog.janestreet.com/mitigating-memorization-in-llms/): "A model may perform well on a historical benchmark by consulting its memorized knowledge of past outcomes" | half size unless out-of-sample data runs past the model cutoff date set in `.env` (default 2026-05-18, GPT-6.3 Astra's knowledge cutoff) |
 | 14 | Edges decay | standard practice | half size if the backtest's recent half earned under 50% of the older half, lost money, or was not reported |
 | 15 | Purged walk-forward | Jane Street blog, [Flex Model](https://blog.janestreet.com/flex-model-an-event-driven-feature-engineering-system/): "The same feature code ran live and in historical mode"; embargo idea from Kaggle Jane Street solutions | Vibe-Trading is asked for an embargo of max(lookback, holding period) bars between train and test; half size if it is shorter or not reported |
 | 16 | Use liquid instruments | paraphrased from Lebron: express a risk through the most liquid instrument | position <= 1% of 20-day average dollar volume |

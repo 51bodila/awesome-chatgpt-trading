@@ -15,6 +15,7 @@ import argparse
 import json
 import os
 import platform
+import re
 import shutil
 import subprocess
 import sys
@@ -57,6 +58,14 @@ def _ver(cmd):
         return f"missing ({type(e).__name__})"
 
 
+def _astra_hint(ver_text):
+    """Hint when the Codex CLI is too old to run gpt-6.3-astra on a ChatGPT login (needs 0.177.1 or newer)."""
+    m = re.search(r"(\d+)\.(\d+)\.(\d+)", ver_text or "")
+    if m and tuple(int(x) for x in m.groups()) < (0, 177, 1):
+        return "\n                  update for gpt-6.3-astra: npm install -g @openai/codex@latest"
+    return ""
+
+
 def _codex_login():
     """'logged in with ChatGPT' / 'not logged in'. Only a summary is printed, never the account details."""
     try:
@@ -73,9 +82,10 @@ def doctor():
     print("Model backend:")
     key = bool(os.environ.get("OPENAI_API_KEY"))
     codex = shutil.which("codex")
-    print(f"  OPENAI_API_KEY  {'set' if key else '-'}  (api backend, needed for gpt-6.3-astra)")
+    print(f"  OPENAI_API_KEY  {'set' if key else '-'}  (api backend)")
     if codex:
-        print(f"  codex           {_ver([codex, '--version'])}  [{codex}]  {_codex_login()}")
+        ver = _ver([codex, '--version'])
+        print(f"  codex           {ver}  [{codex}]  {_codex_login()}{_astra_hint(ver)}")
     else:
         print("  codex           missing (codex backend: npm install -g @openai/codex, then codex login)")
     auto = "api" if key else "codex" if codex else "none: set OPENAI_API_KEY or install the Codex CLI"

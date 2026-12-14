@@ -1,9 +1,10 @@
 """OpenAI client: Responses API over plain HTTPS (no SDK) or the Codex CLI, disk cache, token and cost accounting, dry-run mode.
 
 Backends:
-- "api":   POST {OPENAI_BASE_URL}/responses with OPENAI_API_KEY. Needed for gpt-6.3-astra.
-- "codex": `codex exec` on the user's ChatGPT login, no API key. A ChatGPT account cannot run gpt-6.3-astra in Codex,
-           so on that error the call is retried on OTA_CODEX_FALLBACK (default gpt-6.2-sol) and the usage row says so.
+- "api":   POST {OPENAI_BASE_URL}/responses with OPENAI_API_KEY.
+- "codex": `codex exec` on the user's ChatGPT login, no API key. Codex CLI 0.177.1 or newer runs gpt-6.3-astra on a
+           ChatGPT login; an older CLI refuses it, so on that error the call is retried on OTA_CODEX_FALLBACK
+           (default gpt-6.2-sol) and the usage row says so.
 - "auto":  api if OPENAI_API_KEY is set, else codex if `codex` is on PATH, else a clear exit message.
 """
 import copy
