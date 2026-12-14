@@ -88,6 +88,19 @@ Each one has made a strategy look brilliant on paper and lose money live. For ea
 
 ## The fastest sanity test
 
+## The 1,000-idea trap
+
+An AI agent can test hundreds of ideas in one night. Test enough ideas with **zero** real edge and the best one will still look great by pure luck. Expected best t-stat among N independent ideas that are pure noise:
+
+| Ideas tested | Best t-stat from luck alone |
+|---|---|
+| 10 | 1.54 |
+| 100 | 2.51 |
+| 1,000 | 3.24 |
+| 10,000 | 3.85 |
+
+Test 1,000 worthless ideas and the winner clears the usual t = 3 bar. Fix: log **every** idea you try, failures included, and raise the bar as the count grows.
+
 Run your strategy on **random data**. Every script in this repo supports `--synthetic`. If it looks amazing on noise, your backtest has a bug (usually #1).
 
 [![Ask ChatGPT](https://img.shields.io/badge/Ask_ChatGPT-→-10A37F?style=for-the-badge&logo=openai&logoColor=white)](https://chatgpt.com/?q=Here%20is%20a%20list%20of%2012%20backtesting%20pitfalls%3A%20look-ahead%20bias%2C%20survivorship%20bias%2C%20missing%20costs%2C%20unrealistic%20fills%2C%20data%20snooping%2C%20overfitting%2C%20no%20out-of-sample%20test%2C%20short%20samples%2C%20bad%20data%2C%20ignoring%20risk%2C%20hidden%20leverage%2C%20assuming%20the%20past%20repeats.%20For%20each%2C%20write%20a%203-line%20Python%20check%20or%20test%20I%20can%20add%20to%20a%20pandas%20backtest%20to%20detect%20it.%20Keep%20it%20practical.)
