@@ -27,6 +27,8 @@ Rules Codex follows here:
 - It never prints your keys and never edits values in `desk/.env` for you.
 - Real money is off by default and needs several separate settings that only you can make. Stay on paper first. Read [guardrails](guardrails.md) before connecting any broker.
 
+**Long runs with persistent mode.** Persistent mode is off by default. In the ChatGPT desktop app go to Settings > General and turn on Persistent mode, pick GPT-6.3 Astra and select the infinity button (∞) next to the reasoning slider. In Codex you can also type `/persistent` (or `/goal`) followed by the task. Reasoning effort is fixed while it is on and it can use substantially more tokens, so give it one clear goal with a "done means" line (for example tests that must pass), turn on **Prevent sleep while running**, and never let two chats change the same files.
+
 **Optional: Alpaca from Codex.** [.codex/config.toml](../.codex/config.toml) contains Alpaca's official MCP server ([alpacahq/alpaca-mcp-server](https://github.com/alpacahq/alpaca-mcp-server)), switched off and set to paper trading. To use it, install uv, export your Alpaca paper keys as `ALPACA_API_KEY` and `ALPACA_SECRET_KEY` in your shell (never in the file), set `enabled = true` and run `/mcp` in Codex. `ALPACA_PAPER_TRADE = "false"` would mean real money: leave it at `"true"`. More on MCP servers, skills and agents: [mcp-skills-agents.md](mcp-skills-agents.md).
 
 ## ChatGPT chat: research only
