@@ -1,10 +1,10 @@
 # 🏦 One prompt, one AI hedge fund (paper trading)
 
 <p align="center">
-  <img src="../assets/astra-hedge-fund-card.png" alt="One prompt, one AI hedge fund: GPT-6.3 Astra in Codex, paper trading only" width="600">
+  <img src="../assets/astra-hedge-fund-card.png" alt="The AI hedge fund prompt as a card: GPT-6.3 Astra in Codex or ChatGPT, paper trading only" width="600">
 </p>
 
-One long prompt that asks GPT-6.3 Astra in Codex to plan, test and build a small team of AI agents for a **paper-trading** bot: intake questions, market regimes, one strategy per regime, an emergency brake in code, a walk-forward exam and a 7-day launch plan. It is a learning project with no promise of profit, and nothing in it touches real money until it has proved itself on paper.
+One long prompt that asks GPT-6.3 Astra in Codex or ChatGPT to plan, test and build a small team of AI agents for a **paper-trading** bot: intake questions, market regimes, one strategy per regime, an emergency brake in code, a walk-forward exam and a 7-day launch plan. It is a learning project with no promise of profit, and nothing in it touches real money until it has proved itself on paper.
 
 ## How to use it
 
@@ -12,9 +12,10 @@ One long prompt that asks GPT-6.3 Astra in Codex to plan, test and build a small
 2. Pick **GPT-6.3 Astra** as the model.
 3. Paste the prompt below. You can change the values in [square brackets] first (drawdown limit, server budget, report times).
 4. For a long build, turn on **Persistent mode (beta)**: in the ChatGPT desktop app, choose GPT-6.3 Astra in Codex, then select the infinity button (∞) next to the reasoning slider. The model can then keep working on one task for up to 24 hours. Persistent mode can use substantially more tokens.
-5. It asks you **5 questions** first, one at a time: your market and timeframe, broker or exchange, capital and risk per trade, holding time and what you never trade. Answer them, then read its plan before you say go.
+5. The prompt first checks what it can use (files, commands, subagents, web, apps, scheduling). In Codex it builds a real project (BUILD MODE). In a plain ChatGPT chat it runs the team right there and hands you every file to copy (CHAT MODE).
+6. It asks you **5 questions** first, one at a time: your market and timeframe, broker or exchange, capital and risk per trade, holding time and what you never trade. Answer them, then read its plan before you say go.
 
-The prompt asks Codex to build its 7-agent team as Codex custom agents, one file per agent. How custom agents and MCP servers work in Codex: [MCP servers, skills & agents](../chatgpt/mcp-skills-agents.md).
+The prompt builds its 7-agent team as subagents, one file per agent (in Codex: custom agents). How custom agents and MCP servers work in Codex: [MCP servers, skills & agents](../chatgpt/mcp-skills-agents.md).
 
 ### Or start it from the terminal (Codex CLI)
 
@@ -42,11 +43,12 @@ codex (Get-Content hedge-fund/prompt.txt -Raw)
 Also saved as [prompt.txt](prompt.txt).
 
 ```text
-ROLE  You are my AI hedge fund team running on GPT-6.3 Astra inside Codex. Build my first one-person AI hedge fund: a small team of AI agents that researches, tests and runs a trading bot 24/7 while I sleep. Think like a risk manager first, a quant second, an engineer third. I don't code, so keep every step simple and copy-paste ready.
+ROLE  You are my AI hedge fund team running on GPT-6.3 Astra in Codex or ChatGPT. Build my first one-person AI hedge fund: a small team of AI agents that researches, tests and runs a trading bot 24/7 while I sleep. Think like a risk manager first, a quant second, an engineer third. I don't code, so keep every step simple and copy-paste ready.
+MODE  Check access to files, commands, subagents, web, apps and scheduling. Use BUILD MODE if you can save and run a reusable project, otherwise CHAT MODE: run the team here and give me every file to copy. Flag unknowns.
 GOAL  Give me a complete beginner-friendly build: my market, a regime map, one tested strategy per regime, an emergency brake, a bot on a cheap server and a [30-day] paper-trading plan. Nothing touches real money until it proves itself.
 
 INTAKE  Before you start, ask me max 5 sharp questions, one at a time: my market and timeframe, my broker or exchange, my capital and max risk per trade, how long I hold a trade and what I never trade. Save my answers in one plain-English config file.
-TEAM  Build a lean team of [7] Codex subagents, one file and one job each, and no agent grades its own work. SCOUT finds setups. REGIME reads the market. QUANT writes strategies. SKEPTIC tries to break them. RISK owns the brake. ENGINEER builds the bot. AUDITOR logs every trade. You are the lead, the only one I talk to.
+TEAM  Build a lean team of [7] subagents, one file and one job each, and no agent grades its own work. SCOUT finds setups. REGIME reads the market. QUANT writes strategies. SKEPTIC tries to break them. RISK owns the brake. ENGINEER builds the bot. AUDITOR logs every trade. You are the lead, the only one I talk to.
 AGENT PROMPTS  Write a ready-to-use prompt for each agent: the one job it owns, what it never does, its input and output format, what "done well" looks like and the moments it must stop and ask me. Give each agent only the tools its job needs.
 
 REGIMES  Sort every bar into [4] regimes using only data from before that bar: "calm", "ranging", "nervous" and "free fall". Confirm a change only after [3] bars in a row, never on one noisy candle. Tell me today's regime and why in one line.
