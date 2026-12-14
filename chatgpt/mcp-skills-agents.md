@@ -48,7 +48,7 @@ Source: [Codex docs: Model Context Protocol](https://learn.chatgpt.com/docs/exte
 | [Bitquery MCP](https://quants.md/mcps/bitquery-mcp/) | On-chain trading analytics incl. Hyperliquid & Polymarket flows | 🟢 |
 | [0xArchive MCP](https://quants.md/mcps/0xarchive-mcp/) | Historical Hyperliquid/Lighter order books, trades and funding | 🟢 |
 | [hedge-fund-tracker](https://quants.md/mcps/hedge-fund-tracker/) | 13F/13D filings with summaries | 🟢 |
-| [TradingAgentStack MCP](https://tradingagentstack.com/mcp/) | Verified track records for Hyperliquid vaults and AI agents, who places the order on each broker MCP, and safety scores for trading tools; free, no key | 🟢 |
+| [TradingAgentStack MCP](https://tradingagentstack.com/mcp/) | Strategies run forward daily on paper money (each bot's record and stage), verified track records for Hyperliquid vaults and AI agents, who places the order on each broker MCP, and safety scores for trading tools; free, no key | 🟢 |
 
 ## 🏦 Brokers & venues (paper first!)
 
