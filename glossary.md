@@ -71,6 +71,7 @@ Plain-English definitions. 📘 links open the interactive formula on [hft.md](h
 - **Mean reversion**: tendency of a quantity to return toward an average.
 - **MEV**: profit from ordering blockchain transactions. See [DeFi & AMMs](onchain/defi-and-amms.md#mev-maximal-extractable-value).
 - **Microprice**: mid-price adjusted for order-book imbalance. 📘 [Microprice](https://hft.md/formulas/market-making/microprice/)
+- **Multiple testing**: trying many ideas on the same data until one looks good by luck. See [the 1,000-idea trap](backtesting/pitfalls.md#the-1000-idea-trap).
 - **Momentum**: tendency of recent winners to keep winning. See [momentum](strategies/equities/cross-sectional-momentum.md).
 - **Order book**: the list of all resting buy and sell limit orders.
 - **Overfitting**: a model that fits noise. 📘 [Bias–variance](https://hft.md/formulas/regression/bias-variance/)
@@ -78,6 +79,7 @@ Plain-English definitions. 📘 links open the interactive formula on [hft.md](h
 ## P–R
 
 - **Paper trading**: trading with simulated money on live data.
+- **Persistent mode**: a GPT-6.3 Astra setting in Codex and ChatGPT where the model keeps working on one request for hours (up to 24 h) instead of stopping after one answer.
 - **PCA**: finds the few factors explaining most co-movement. 📘 [PCA](https://hft.md/formulas/regression/pca/)
 - **Perpetual swap (perp)**: a futures contract with no expiry, kept near spot by funding payments.
 - **Point-in-time data**: data exactly as it was known on each historical date.
