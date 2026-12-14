@@ -45,6 +45,10 @@ quants.md tags every [MCP server](https://quants.md/mcps/) and [broker connector
 
 [![Ask ChatGPT](https://img.shields.io/badge/Ask_ChatGPT-→-10A37F?style=for-the-badge&logo=openai&logoColor=white)](https://chatgpt.com/?q=I%27m%20about%20to%20connect%20Codex%20to%20a%20broker%20through%20an%20MCP%20server.%20Give%20me%20a%20security%20checklist%3A%20API%20key%20scopes%2C%20withdrawal%20permissions%2C%20IP%20allow-listing%2C%20sub-accounts%2C%20paper%20vs%20live%20endpoints%2C%20order%20checks%20in%20code%20that%20block%20orders%20%28paper-only%20switch%2C%20max%20order%20size%2C%20daily-loss%20kill%20switch%29%2C%20Codex%20sandbox%20and%20approval%20settings%2C%20logging%2C%20and%20what%20to%20test%20before%20enabling%20live%20trading.%20Then%20list%20the%205%20most%20likely%20ways%20an%20AI%20agent%20could%20lose%20me%20money%20and%20the%20guardrail%20for%20each.)
 
+## Agents that read the web can be steered
+
+OpenAI's GPT-6.3 Astra system card reports that Astra resisted all five independent prompt-injection attacks in 59.03% of cases, against 74.46% for GPT-6.2 Astra. Text hidden in a news article, a tweet or a web page can push an agent off its task. Keep research (reads the web) and order placement (touches the broker) in separate processes, and keep broker keys out of any folder the research agent can read.
+
 > [!WARNING]
 > No guardrail is perfect. Never connect an account holding money you can't afford to lose to an autonomous agent.
 
