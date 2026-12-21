@@ -48,6 +48,7 @@ Source: [Codex docs: Model Context Protocol](https://learn.chatgpt.com/docs/exte
 | [Bitquery MCP](https://quants.md/mcps/bitquery-mcp/) | On-chain trading analytics incl. Hyperliquid & Polymarket flows | 🟢 |
 | [0xArchive MCP](https://quants.md/mcps/0xarchive-mcp/) | Historical Hyperliquid/Lighter order books, trades and funding | 🟢 |
 | [hedge-fund-tracker](https://quants.md/mcps/hedge-fund-tracker/) | 13F/13D filings with summaries | 🟢 |
+| [Unhidea Research MCP](https://unhidea.com/en/mcp) | Institutional research commentary, multi-bank briefings, live market flash, calendars, Congress trades, SPX options stress & Fed indicators via Streamable HTTP + OAuth 2.0 (read-only; membership required for tool calls) | 🟢 |
 
 ## 🏦 Brokers & venues (paper first!)
 
