@@ -187,6 +187,7 @@ Full details, checkpoints and links: **[🗺️ learning-map/README.md](learning
 - [Open-source libraries](tools/README.md) · [Data sources](tools/data-sources.md) · [Brokers & APIs](tools/brokers-and-apis.md) · [Free alternatives to paid terminals](tools/free-alternatives.md)
 - [Books](learn/books.md) · [Courses & videos](learn/courses-and-videos.md) · [Blogs, newsletters & podcasts](learn/blogs-and-podcasts.md)
 - [🎯 Quant interview prep](interview-prep/README.md)
+- [AI K-Stock Data](https://github.com/na77tech-creator/aikstockdata) - Free hosted remote MCP server (12 tools, no API key) for Korean equities: KOSPI/KOSDAQ/KONEX confirmed closes, DART disclosures and earnings.
 
 ---
 
