@@ -48,6 +48,7 @@ Source: [Codex docs: Model Context Protocol](https://learn.chatgpt.com/docs/exte
 | [Bitquery MCP](https://quants.md/mcps/bitquery-mcp/) | On-chain trading analytics incl. Hyperliquid & Polymarket flows | 🟢 |
 | [0xArchive MCP](https://quants.md/mcps/0xarchive-mcp/) | Historical Hyperliquid/Lighter order books, trades and funding | 🟢 |
 | [hedge-fund-tracker](https://quants.md/mcps/hedge-fund-tracker/) | 13F/13D filings with summaries | 🟢 |
+| [FinHot MCP](https://finhot.wangdada8208.xyz/en/agent) | Bilingual China & global financial news, daily/weekly briefings, search and hot topics (remote HTTP MCP, 7 read-only tools, no key) | 🟢 |
 
 ## 🏦 Brokers & venues (paper first!)
 
