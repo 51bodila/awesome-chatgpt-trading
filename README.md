@@ -184,6 +184,7 @@ Full details, checkpoints and links: **[🗺️ learning-map/README.md](learning
 - [On-chain quant overview](onchain/README.md) · [DeFi & AMMs](onchain/defi-and-amms.md) · [On-chain data](onchain/onchain-data.md) · [Prediction markets](onchain/prediction-markets.md)
 
 ### 🧰 Tools & resources
+'- [Soloknuckle](https://github.com/z99wE/soloknuckle) - Local hygiene CLI and MCP server for coding agents: secret scanning, forbidden-pattern gates, lint/test checks, and destructive-command interception.'
 - [Open-source libraries](tools/README.md) · [Data sources](tools/data-sources.md) · [Brokers & APIs](tools/brokers-and-apis.md) · [Free alternatives to paid terminals](tools/free-alternatives.md)
 - [Books](learn/books.md) · [Courses & videos](learn/courses-and-videos.md) · [Blogs, newsletters & podcasts](learn/blogs-and-podcasts.md)
 - [🎯 Quant interview prep](interview-prep/README.md)
