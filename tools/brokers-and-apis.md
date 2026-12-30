@@ -18,6 +18,7 @@ Choose a broker for its **API**, **paper trading**, **costs** and **the markets 
 | **Kraken CLI** | Crypto, tokenized stocks, FX, futures | Live-price paper trading, no account needed | [krakenfx/kraken-cli](https://github.com/krakenfx/kraken-cli) (built-in MCP) |
 | **CCXT** (100+ exchanges) | Crypto | Exchange testnets | [quants.md/brokers/ccxt](https://quants.md/brokers/ccxt/) |
 | **Hyperliquid** | On-chain perps | Testnet | [quants.md/brokers/hyperliquid](https://quants.md/brokers/hyperliquid/) |
+| **OursMeme** | On-chain perps (BNB Chain `56`, non-custodial MCP) | [10M USDC sandbox](https://devapi.ours.meme/api/mcp) | [ours.meme](https://ours.meme) · [Mainnet MCP](https://api.ours.meme/api/mcp) |
 | **Polymarket / Kalshi** | Prediction markets | — | [Polymarket](https://quants.md/brokers/polymarket/) · [Kalshi](https://quants.md/brokers/kalshi/) |
 | **QuantConnect** | Research + live via many brokers | ✅ | [quants.md/brokers/quantconnect](https://quants.md/brokers/quantconnect/) |
 | **TradingView** | Charts, Pine Script, alerts | Paper | [quants.md/brokers/tradingview](https://quants.md/brokers/tradingview/) |
